@@ -1,6 +1,6 @@
 # Etapa 1 — identidade visual e navegação
 
-**Estado:** concluída localmente em 9 de dezembro de 2026. Nenhuma alteração foi commitada.
+**Estado:** concluída em 9 de dezembro de 2026 e preservada no repositório. A autenticação e as permissões foram adicionadas depois, na Etapa 2; veja [`etapa-2.md`](etapa-2.md).
 
 ## O que foi implementado
 
@@ -16,7 +16,7 @@
 
 A troca entre os ambientes é somente uma demonstração visual. Não existe login, vínculo real entre paciente e profissional, controle de permissão ou sincronização. Os indicadores do painel e os perfis nominados como demonstração são fictícios. Os recursos antigos do SOMACS continuam funcionando localmente no navegador que os guarda.
 
-Nenhuma integração Supabase, tabela, política de acesso, nova prescrição, aconselhamento automático ou módulo financeiro foi criada. A próxima etapa requer autorização antes de começar.
+Na conclusão da Etapa 1 ainda não havia integração Supabase, tabela ou política de acesso. O estado posterior da autenticação e permissões está registrado em [`etapa-2.md`](etapa-2.md). Esta etapa não incluiu novas prescrições, aconselhamento automático ou módulo financeiro.
 
 ## Verificação realizada
 
@@ -33,4 +33,4 @@ npm install
 npm run dev
 ```
 
-Abra o endereço local informado pelo Vite, normalmente `http://localhost:5173/`.
+Abra `http://localhost:5175/`, a porta fixa definida em `somacs-app/vite.config.ts`.
