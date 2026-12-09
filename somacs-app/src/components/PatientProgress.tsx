@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react'
 import type { AppData, ProgressPhoto } from '../types'
 import { makeId } from '../storage'
+import { WeightChart } from './WeightChart'
 
 export function PatientProgress({ data, patientId, onData }: { data: AppData; patientId: string; onData: (data: AppData) => void }) {
   const [consent, setConsent] = useState(false)
@@ -25,8 +26,8 @@ export function PatientProgress({ data, patientId, onData }: { data: AppData; pa
     } catch { window.alert('Não foi possível carregar esta foto. Tente outra imagem.') }
   }
 
-  return <section className="patient-progress">
-    <header className="patient-progress-heading"><p className="eyebrow">ACOMPANHAMENTO</p><h2>Sua evolução</h2><p>Registros informados no SOMACS. Eles ajudam a acompanhar o histórico e não substituem avaliação profissional.</p></header>
+  return <section className="patient-progress stack">
+    <WeightChart measurements={measurements} />
     <div className="patient-progress-grid">
       <ExpandableCard title="Peso e medidas" summary={measurements[0] ? `${measurements.length} registro(s) · mais recente ${measurements[0].weight ? `${measurements[0].weight} kg` : dateLabel(measurements[0].date)}` : 'Ver histórico de medidas'}>
         {measurements.length ? measurements.map((m)=><div className="patient-progress-row" key={m.id}><strong>{dateLabel(m.date)}{m.weight&&` · ${m.weight} kg`}</strong><span>{[['Cintura',m.waist],['Quadril',m.hip],['Tórax',m.chest],['Braço',m.arm],['Coxa',m.thigh]].filter(([,value])=>value).map(([label,value])=>`${label}: ${value} cm`).join(' · ') || 'Sem outras medidas registradas'}</span></div>) : <p>Ainda não há peso ou medidas registrados.</p>}
@@ -40,6 +41,7 @@ export function PatientProgress({ data, patientId, onData }: { data: AppData; pa
       <ExpandableCard title="Fotos quinzenais" summary={photos.length ? `${photos.length} foto(s) · tocar para adicionar ou comparar` : 'Tocar para adicionar fotos'} className="patient-photo-card">
         <p>Adicione fotos a cada 15 dias para comparar sua evolução. Elas ficam salvas neste aparelho e também entram no backup JSON.</p><label className="patient-consent"><input type="checkbox" checked={consent} onChange={(e)=>setConsent(e.target.checked)} />Autorizo guardar minhas fotos neste aparelho.</label><label className="field-label patient-photo-date">Data da foto<input type="date" value={photoDate} onChange={(e)=>setPhotoDate(e.target.value)} /></label><label className="button button-primary patient-photo-upload">Adicionar foto<input type="file" accept="image/*" disabled={!consent} onChange={addPhoto} /></label>{photos.length>0&&<><p className="photo-interval">{photos.length>1?`Intervalo entre as duas últimas fotos: ${Math.round((new Date(`${photos[photos.length-1].date}T12:00:00`).getTime()-new Date(`${photos[photos.length-2].date}T12:00:00`).getTime())/86400000)} dias.`:'Adicione outra foto em cerca de 15 dias para comparar.'}</p><div className="patient-photo-comparison">{photos.slice(-2).map((photo)=><figure key={photo.id}><img src={photo.imageData} alt={`Foto de evolução de ${dateLabel(photo.date)}`} /><figcaption>{dateLabel(photo.date)}</figcaption></figure>)}</div></>}</ExpandableCard>
     </div>
+    <p className="fine-print">Estes registros ajudam a acompanhar o histórico e não substituem avaliação profissional.</p>
   </section>
 }
 

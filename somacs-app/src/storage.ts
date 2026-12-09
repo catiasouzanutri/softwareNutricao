@@ -7,14 +7,25 @@ export function makeId() {
   return globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
 
+export function emptyPatient(name = ''): Patient {
+  return { id: makeId(), name, birthDate: '', phone: '', email: '', sex: '', occupation: '', goal: '', activityRoutine: '', healthHistory: '', medications: '', supplements: '', allergies: '', intolerances: '', foodPreferences: '', restrictions: '', clinicalNotes: '', archivedAt: '' }
+}
+
+/** Data de hoje no fuso do aparelho, em AAAA-MM-DD. */
+export function localToday() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
 export function createDefaultData(): AppData {
-  const patientId = makeId()
+  const patient = emptyPatient('Eu mesma')
   return {
-    patients: [{ id: patientId, name: 'Eu mesma', goal: '', restrictions: '', allergies: '' }],
+    patients: [patient],
     versions: [],
-    draft: emptyDraft(patientId),
-    selectedPatientId: patientId,
+    draft: emptyDraft(patient.id),
+    selectedPatientId: patient.id,
     trainingEntries: [], measurements: [], nutritionLogs: [], progressPhotos: [], trainingAdjustments: [], reports: [],
+    consultations: [], diaryEntries: [], goals: [], documents: [], privacyRecords: [], patientEvents: [],
   }
 }
 
@@ -43,7 +54,15 @@ export function loadData(): AppData {
 }
 
 function normalizeData(value: AppData): AppData {
-  return { ...value, trainingEntries: value.trainingEntries ?? [], measurements: value.measurements ?? [], nutritionLogs: value.nutritionLogs ?? [], progressPhotos: value.progressPhotos ?? [], trainingAdjustments: value.trainingAdjustments ?? [], reports: value.reports ?? [] }
+  const records = <K extends 'consultations' | 'diaryEntries' | 'goals' | 'documents' | 'privacyRecords' | 'patientEvents'>(key: K) => (Array.isArray(value[key]) ? value[key] : []) as AppData[K]
+  return { ...value, patients: value.patients.map(normalizePatient), consultations: records('consultations'), diaryEntries: records('diaryEntries'), goals: records('goals'), documents: records('documents'), privacyRecords: records('privacyRecords'), patientEvents: records('patientEvents'), trainingEntries: value.trainingEntries ?? [], measurements: value.measurements ?? [], nutritionLogs: value.nutritionLogs ?? [], progressPhotos: value.progressPhotos ?? [], trainingAdjustments: value.trainingAdjustments ?? [], reports: value.reports ?? [] }
+}
+
+/** Fichas salvas antes da Etapa 3 ganham os campos novos vazios. */
+function normalizePatient(patient: Patient): Patient {
+  const base = emptyPatient()
+  const entries = Object.keys(base).map((key) => { const value = patient[key as keyof Patient] as unknown; return [key, typeof value === 'string' ? value : ''] })
+  return Object.fromEntries(entries) as unknown as Patient
 }
 
 export function isAppData(value: unknown): value is AppData {
@@ -107,12 +126,12 @@ export function parseBackup(text: string): AppData | null {
 function ensureSelfPatient(data: AppData): AppData {
   const hasSelf = data.patients.some((patient) => patient.name.toLocaleLowerCase('pt-BR') === 'eu mesma')
   if (hasSelf) return data
-  const patient = { id: makeId(), name: 'Eu mesma', goal: '', restrictions: '', allergies: '' }
+  const patient = emptyPatient('Eu mesma')
   return { ...data, patients: [patient, ...data.patients] }
 }
 
-export function makeBackup(data: AppData) {
-  return JSON.stringify({ app: 'SOMACS', formatVersion: 1, exportedAt: new Date().toISOString(), data }, null, 2)
+export function makeBackup(data: AppData, files: Record<string, string> = {}) {
+  return JSON.stringify({ app: 'SOMACS', formatVersion: 1, exportedAt: new Date().toISOString(), data, files }, null, 2)
 }
 
 function numeric(value: string) {

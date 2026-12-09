@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { X } from 'lucide-react'
 import type { Session, User } from '@supabase/supabase-js'
-import { supabase, type ClinicMembership, type PatientGrant, type UserProfile } from '../lib/supabase'
+import { inviteCreatedAccount, openInviteSession, supabase, type ClinicMembership, type PatientGrant, type UserProfile } from '../lib/supabase'
+import { BrandMark } from '../components/NutriPulseShell'
+import { ClinicPatients } from '../patients/ClinicPatients'
+import '../nutripulse.css'
+import '../App.css'
 import './auth.css'
 
 type AuthView = 'login' | 'register' | 'forgot' | 'reset'
@@ -19,7 +24,11 @@ export function AuthApplication() {
   useEffect(() => {
     if (!supabase) return
     let mounted = true
-    void supabase.auth.getSession().then(({ data }) => {
+    const client = supabase
+    void openInviteSession().then((valid) => {
+      if (mounted && !valid) setNotice('O link do convite venceu ou já foi usado. Peça um novo ao consultório ou entre com sua senha.')
+      return client.auth.getSession()
+    }).then(({ data }) => {
       if (!mounted) return
       setSession(data.session)
       setLoading(false)
@@ -63,9 +72,9 @@ export function AuthApplication() {
     const invitationId = new URLSearchParams(window.location.search).get('invite_id')
     if (invitationId) {
       const accepted = await supabase.rpc('accept_patient_invitation', { p_invitation_id: invitationId })
-      if (accepted.error) setNotice('Não foi possível aceitar o convite. Verifique se está usando o e-mail convidado e se o convite ainda é válido.')
+      if (accepted.error) setNotice(/account_already_linked/.test(accepted.error.message) ? 'Sua conta já está ligada a outra ficha deste consultório. Peça para o consultório conferir o cadastro.' : 'Não foi possível aceitar o convite. Verifique se está usando o e-mail convidado e se o convite ainda é válido.')
       else {
-        setMustSetPassword(true)
+        if (inviteCreatedAccount) setMustSetPassword(true)
         const acceptedProfile = await supabase.from('profiles').select('id,display_name,phone,created_at').eq('id', user.id).maybeSingle()
         if (acceptedProfile.data) setProfile(acceptedProfile.data as UserProfile)
         const cleanUrl = new URL(window.location.href)
@@ -130,7 +139,7 @@ function AuthScreen({ view, setView, notice, setNotice }: { view: AuthView; setV
   }
 
   const title = view === 'register' ? 'Criar conta profissional' : view === 'forgot' ? 'Recuperar senha' : view === 'reset' ? 'Definir nova senha' : 'Entrar no SOMACS'
-  return <main className="auth-page"><section className="auth-card"><div className="auth-brand">SOMACS<span>.</span></div><p className="auth-kicker">ÁREA SEGURA</p><h1>{title}</h1><p className="auth-intro">Sua conta e seus vínculos determinam quais informações você pode acessar.</p>
+  return <main className="auth-page"><div className="auth-side"><BrandMark /></div><section className="auth-card"><div className="auth-brand">SOMACS<span>.</span></div><h1>{title}</h1><p className="auth-intro">Sua conta e seus vínculos determinam quais informações você pode acessar.</p>
     <form className="auth-form" onSubmit={submit}>
       {view === 'register' && <>
         <label>Nome completo<input required autoComplete="name" value={fields.displayName} onChange={update('displayName')} /></label>
@@ -150,10 +159,10 @@ function AuthScreen({ view, setView, notice, setNotice }: { view: AuthView; setV
 }
 
 function AccountHome({ user, profile, memberships, patientGrants, notice, mustSetPassword, onPasswordSaved, onRefresh }: { user: User; profile: UserProfile | null; memberships: ClinicMembership[]; patientGrants: PatientGrant[]; notice: string; mustSetPassword: boolean; onPasswordSaved: () => void; onRefresh: () => void }) {
-  const [inviteEmail, setInviteEmail] = useState('')
-  const [inviteName, setInviteName] = useState('')
-  const [selectedClinicId, setSelectedClinicId] = useState(memberships[0]?.clinic_id ?? '')
-  const [message, setMessage] = useState(notice)
+  const [chosenClinicId, setChosenClinicId] = useState('')
+  const [message, setMessage] = useState('')
+  const clinical = memberships.filter((item) => item.role !== 'assistant')
+  const clinicId = clinical.some((item) => item.clinic_id === chosenClinicId) ? chosenClinicId : clinical[0]?.clinic_id
   const [busy, setBusy] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   async function saveNewPassword(event: FormEvent<HTMLFormElement>) {
@@ -165,26 +174,20 @@ function AccountHome({ user, profile, memberships, patientGrants, notice, mustSe
     if (error) setMessage('Não foi possível salvar a senha. Use ao menos 8 caracteres e tente novamente.')
     else { setMessage('Senha cadastrada. Você poderá entrar com ela nas próximas vezes.'); setNewPassword(''); onPasswordSaved() }
   }
-  const nutritionist = memberships.length > 0
-  async function invitePatient(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!supabase) return
-    setBusy(true); setMessage('')
-    const { error } = await supabase.functions.invoke('create-patient-invite', { body: { clinic_id: selectedClinicId, email: inviteEmail.trim(), display_name: inviteName.trim() } })
-    setBusy(false)
-    if (error) setMessage('O convite não foi enviado. Confirme a configuração de e-mail e tente novamente.')
-    else { setMessage(`Convite enviado para ${inviteEmail.trim()}.`); setInviteEmail(''); setInviteName('') }
-  }
   async function signOut() { if (supabase) await supabase.auth.signOut() }
+  const shown = message || notice
   return <main className="account-page"><header className="account-header"><div className="auth-brand">SOMACS<span>.</span></div><button className="auth-secondary" onClick={() => void signOut()}>Sair</button></header>
-    <section className="account-card"><p className="auth-kicker">CONTA AUTENTICADA</p><h1>Olá, {profile?.display_name || user.email}</h1><p className="auth-intro">{profile ? 'Sua sessão está ativa e os vínculos foram carregados com as permissões da conta.' : 'Sua conta está confirmada. Estamos concluindo seu cadastro.'}</p>
-      {message && <p className="auth-notice" role="status">{message}</p>}
+    {clinicId && !mustSetPassword ? <div className="clinic-workspace">
+      <div className="content-heading"><div><h1>Pacientes</h1><p>{clinical.find((item) => item.clinic_id === clinicId)?.clinics.name}</p></div>{clinical.length > 1 && <label>Consultório<select value={clinicId} onChange={(event) => setChosenClinicId(event.target.value)}>{clinical.map((item) => <option key={item.clinic_id} value={item.clinic_id}>{item.clinics.name}</option>)}</select></label>}</div>
+      <ClinicPatients key={clinicId} clinicId={clinicId} onNotice={setMessage} />
+      {shown && <div className="global-notice" role="status"><span>{shown}</span>{message && <button aria-label="Fechar aviso" onClick={() => setMessage('')}><X size={18} /></button>}</div>}
+    </div> : <section className="account-card"><h1>Olá, {profile?.display_name || user.email}</h1><p className="auth-intro">{profile ? 'Você entrou na sua conta.' : 'Sua conta está confirmada. Estamos concluindo seu cadastro.'}</p>
+      {shown && <p className="auth-notice" role="status">{shown}</p>}
       {mustSetPassword && <form className="auth-form invite-form" onSubmit={saveNewPassword}><h2>Crie sua senha</h2><p>Defina uma senha para entrar novamente sem usar o link do convite.</p><label>Nova senha<input required minLength={8} type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label><button className="auth-primary" disabled={busy}>{busy ? 'Salvando…' : 'Salvar senha'}</button></form>}
-      {nutritionist && <><h2>Seus consultórios</h2><ul className="account-list">{memberships.map((item) => <li key={item.clinic_id}><strong>{item.clinics.name}</strong><span>{roleName(item.role)}</span></li>)}</ul><form className="auth-form invite-form" onSubmit={invitePatient}><h2>Convidar paciente</h2><p>O convite é individual, expira em uma hora e só pode ser aceito com o e-mail convidado.</p>{memberships.length > 1 && <label>Consultório<select required value={selectedClinicId} onChange={(event) => setSelectedClinicId(event.target.value)}>{memberships.map((item) => <option key={item.clinic_id} value={item.clinic_id}>{item.clinics.name}</option>)}</select></label>}<label>Nome do paciente<input required value={inviteName} onChange={(event) => setInviteName(event.target.value)} /></label><label>E-mail do paciente<input required type="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} /></label><button className="auth-primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar convite'}</button></form></>}
-      {patientGrants.length > 0 && <section><h2>Seu acesso de paciente</h2><p>Você tem {patientGrants.length} vínculo(s) ativo(s) com consultório. Os dados clínicos serão disponibilizados nas próximas etapas.</p></section>}
-      {!nutritionist && patientGrants.length === 0 && <section className="account-empty"><h2>Nenhum vínculo ativo</h2><p>Peça ao consultório para enviar um convite para este mesmo e-mail ({user.email}).</p><button className="auth-secondary" onClick={onRefresh}>Atualizar acesso</button></section>}
-      <p className="auth-footnote">Esta área confirma autenticação e permissões. Os módulos clínicos compartilhados serão conectados em etapas próprias.</p>
-    </section></main>
+      {memberships.length > 0 && <><h2>Seus consultórios</h2><ul className="account-list">{memberships.map((item) => <li key={item.clinic_id}><strong>{item.clinics.name}</strong><span>{roleName(item.role)}</span></li>)}</ul>{clinical.length === 0 && <p>O prontuário é restrito a nutricionistas e responsáveis pelo consultório.</p>}</>}
+      {patientGrants.length > 0 && <section><h2>Seu acesso de paciente</h2><p>Sua conta está vinculada à sua ficha no consultório. Planos e evolução aparecerão aqui nas próximas etapas.</p></section>}
+      {memberships.length === 0 && patientGrants.length === 0 && <section className="account-empty"><h2>Nenhum vínculo ativo</h2><p>Peça ao consultório para enviar um convite para este mesmo e-mail ({user.email}).</p><button className="auth-secondary" onClick={onRefresh}>Atualizar acesso</button></section>}
+    </section>}</main>
 }
 
 function roleName(role: ClinicMembership['role']) { return role === 'owner' ? 'Responsável' : role === 'nutritionist' ? 'Nutricionista' : 'Equipe' }

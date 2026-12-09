@@ -1,12 +1,21 @@
 export type FoodUnit = 'g' | 'ml' | 'unidade' | 'colher' | 'colher de sopa' | 'colher de chá' | 'colher de servir' | 'xícara' | 'fatia' | 'concha' | 'escumadeira' | 'copo' | 'porção'
 
-export interface Patient {
+export type PatientTextField = 'name' | 'birthDate' | 'phone' | 'email' | 'sex' | 'occupation' | 'goal' | 'activityRoutine' | 'healthHistory' | 'medications' | 'supplements' | 'allergies' | 'intolerances' | 'foodPreferences' | 'restrictions' | 'clinicalNotes'
+
+export interface Patient extends Record<PatientTextField, string> {
   id: string
-  name: string
-  goal: string
-  restrictions: string
-  allergies: string
+  /** Vazio enquanto a ficha está ativa. */
+  archivedAt: string
 }
+
+export interface Consultation { id: string; patientId: string; date: string; kind: string; notes: string; conduct: string; nextDate: string }
+export interface DiaryEntry { id: string; patientId: string; date: string; time: string; meal: string; description: string; notes: string }
+export interface PatientGoal { id: string; patientId: string; date: string; title: string; details: string; dueDate: string; status: 'open' | 'done' | 'dropped'; closedOn: string }
+export interface PatientDocument { id: string; patientId: string; date: string; title: string; kind: string; fileName: string; mimeType: string; size: number }
+export type LegalBasis = 'consent' | 'health_care' | 'legal_obligation' | 'contract_rights' | 'vital_interest'
+export interface PrivacyRecord { id: string; patientId: string; date: string; purpose: string; legalBasis: LegalBasis; grantedBy: string; channel: string; noticeVersion: string; notes: string; revokedAt: string; revokedReason: string }
+/** Trilha da ficha. `detail` guarda nomes de campos, nunca o conteúdo clínico. */
+export interface PatientEvent { id: string; patientId: string; at: string; type: string; detail: string }
 
 export interface Food {
   id: string
@@ -54,6 +63,12 @@ export interface AppData {
   progressPhotos: ProgressPhoto[]
   trainingAdjustments: TrainingAdjustment[]
   reports: BiweeklyReport[]
+  consultations: Consultation[]
+  diaryEntries: DiaryEntry[]
+  goals: PatientGoal[]
+  documents: PatientDocument[]
+  privacyRecords: PrivacyRecord[]
+  patientEvents: PatientEvent[]
 }
 
 export interface TrainingEntry { id: string; patientId: string; date: string; exercise: string; sets: string; reps: string; load: string; difficulty: string; notes: string }

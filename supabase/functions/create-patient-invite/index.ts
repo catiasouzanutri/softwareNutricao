@@ -22,6 +22,8 @@ function response(request: Request, body: unknown, status = 200) {
   })
 }
 
+// Convida a pessoa de uma ficha que já existe. Esta função nunca cria fichas:
+// nome e e-mail vêm do cadastro, não do navegador.
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return response(request, {})
   if (request.method !== 'POST') return response(request, { error: 'method_not_allowed' }, 405)
@@ -39,39 +41,41 @@ Deno.serve(async (request) => {
   try {
     const body = await request.json()
     const clinicId = typeof body.clinic_id === 'string' ? body.clinic_id : ''
-    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
-    const displayName = typeof body.display_name === 'string' ? body.display_name.trim() : ''
-    if (!clinicId || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || displayName.length < 1 || displayName.length > 120) {
-      return response(request, { error: 'invalid_invitation_fields' }, 400)
-    }
+    const patientId = typeof body.clinic_patient_id === 'string' ? body.clinic_patient_id : ''
+    if (!clinicId || !patientId) return response(request, { error: 'invalid_invitation_fields' }, 400)
 
     const { data: membership } = await admin.from('clinic_members').select('role').eq('clinic_id', clinicId).eq('user_id', user.id).eq('status', 'active').maybeSingle()
     if (!membership || !['owner', 'nutritionist'].includes(membership.role)) return response(request, { error: 'clinic_access_denied' }, 403)
+    const { data: patient } = await admin.from('clinic_patients').select('id,display_name,email,status,patient_user_id').eq('clinic_id', clinicId).eq('id', patientId).maybeSingle()
+    if (!patient) return response(request, { error: 'clinic_access_denied' }, 403)
+    if (patient.patient_user_id) return response(request, { error: 'patient_already_linked' }, 409)
+    if (patient.status === 'archived') return response(request, { error: 'patient_archived' }, 409)
+    const email = (patient.email ?? '').trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return response(request, { error: 'patient_email_missing' }, 400)
 
-    // Supabase Auth's admin invite reports existing accounts. Do not expose account
-    // existence in a response; the invite endpoint itself remains clinic-scoped.
-    const { data: oldInvites } = await admin.from('patient_invitations').select('id').eq('clinic_id', clinicId).eq('email', email).eq('status', 'pending').gt('expires_at', new Date().toISOString()).limit(1)
-    if (oldInvites?.length) return response(request, { error: 'active_invitation_exists' }, 409)
-    const { data: patient, error: patientError } = await admin.from('clinic_patients').insert({ clinic_id: clinicId, display_name: displayName, status: 'invited' }).select('id').single()
-    if (patientError) return response(request, { error: 'patient_record_creation_failed' }, 500)
+    const { data: recent } = await admin.from('patient_invitations').select('id').eq('clinic_patient_id', patient.id).eq('status', 'pending').gt('created_at', new Date(Date.now() - 60_000).toISOString()).limit(1)
+    if (recent?.length) return response(request, { error: 'invitation_sent_recently' }, 429)
+
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString()
     const { data: invitation, error: invitationError } = await admin.from('patient_invitations').insert({ clinic_id: clinicId, clinic_patient_id: patient.id, email, invited_by: user.id, expires_at: expiresAt }).select('id').single()
-    if (invitationError) {
-      await admin.from('clinic_patients').delete().eq('id', patient.id)
-      return response(request, { error: 'invitation_creation_failed' }, 500)
-    }
+    if (invitationError) return response(request, { error: 'invitation_creation_failed' }, 500)
 
     const redirect = new URL(redirectBase)
     redirect.searchParams.set('invite_id', invitation.id)
-    const { error: emailError } = await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: redirect.toString(),
-      data: { display_name: displayName },
-    })
+    let { error: emailError } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: redirect.toString(), data: { display_name: patient.display_name } })
+    if (emailError?.code === 'email_exists' || emailError?.code === 'user_already_exists') {
+      // A pessoa já tem conta: recebe um link de entrada. A resposta é igual à do
+      // convite novo, para não revelar se o e-mail tem cadastro.
+      const mailer = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false, flowType: 'implicit' } })
+      ;({ error: emailError } = await mailer.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirect.toString() } }))
+    }
     if (emailError) {
       await admin.from('patient_invitations').delete().eq('id', invitation.id)
-      await admin.from('clinic_patients').delete().eq('id', patient.id)
       return response(request, { error: 'email_delivery_failed' }, 502)
     }
+    // Só o convite mais novo continua valendo.
+    await admin.from('patient_invitations').update({ status: 'revoked' }).eq('clinic_patient_id', patient.id).eq('status', 'pending').neq('id', invitation.id)
+    await admin.from('patient_events').insert({ clinic_id: clinicId, patient_id: patient.id, actor_id: user.id, type: 'invited' })
     return response(request, { ok: true, expires_at: expiresAt })
   } catch {
     return response(request, { error: 'invalid_request' }, 400)

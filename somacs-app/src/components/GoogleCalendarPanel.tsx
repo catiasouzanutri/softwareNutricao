@@ -145,7 +145,6 @@ export function GoogleCalendarPanel() {
     <section className="panel google-calendar-connection">
       <span className="google-calendar-icon"><CalendarDays size={21} /></span>
       <div className="google-calendar-connection-copy">
-        <p className="panel-kicker">AGENDA PESSOAL</p>
         <h2>Google Agenda principal</h2>
         <p>{connected ? 'Conectado neste navegador. Eventos não são copiados para o armazenamento local.' : 'Veja os próximos 30 dias e crie eventos diretamente na sua agenda Google.'}</p>
       </div>
@@ -165,7 +164,7 @@ export function GoogleCalendarPanel() {
       </div>
 
       {formOpen && connected && <form className="panel google-calendar-form" onSubmit={saveEvent}>
-        <div className="panel-heading"><div><p className="panel-kicker">NOVO EVENTO</p><h3>Adicionar à agenda principal</h3></div></div>
+        <div className="panel-heading"><div><h3>Adicionar à agenda principal</h3></div></div>
         <label>Título<input autoFocus maxLength={120} placeholder="Consulta" value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} required /></label>
         <div className="google-calendar-form-row">
           <label>Data<input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required /></label>
@@ -182,7 +181,7 @@ export function GoogleCalendarPanel() {
     {notice && <div className="google-calendar-message is-success" role="status">{notice}</div>}
 
     {isGoogleCalendarConfigured && connected && <section className="google-calendar-events">
-      <div className="google-calendar-section-heading"><div><p className="panel-kicker">PRÓXIMOS 30 DIAS</p><h2>Seus eventos</h2></div><span>{events.length} {events.length === 1 ? 'evento' : 'eventos'}</span></div>
+      <div className="google-calendar-section-heading"><div><h2>Seus eventos</h2></div><span>{events.length} {events.length === 1 ? 'evento' : 'eventos'}</span></div>
       {loading && events.length === 0 ? <div className="panel google-calendar-empty"><LoaderCircle className="spin" size={21} /><p>Carregando sua agenda…</p></div> : groups.length === 0 ? <div className="panel google-calendar-empty"><CalendarDays size={24} /><strong>Nenhum evento nos próximos 30 dias</strong><p>Quando houver compromissos na agenda principal, eles aparecerão aqui.</p></div> : groups.map((group) => <section className="google-calendar-day" key={`${group.date.toISOString().slice(0, 10)}`}><h3>{eventDayLabel(group.date)}</h3><div className="google-calendar-day-events">{group.events.map((event) => <article className="panel google-calendar-event" key={event.id}><time>{eventTime(event)}</time><div className="google-calendar-event-copy"><strong>{event.summary || 'Sem título'}</strong>{event.description && <p>{event.description}</p>}</div>{event.htmlLink && <a href={event.htmlLink} target="_blank" rel="noreferrer" aria-label="Abrir evento no Google Agenda"><ExternalLink size={16} /></a>}</article>)}</div></section>)}
       <p className="google-calendar-footnote">Os eventos são lidos do Google no momento da consulta e não ficam salvos no SOMACS.</p>
     </section>}

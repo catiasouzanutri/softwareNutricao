@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import {
-  Activity,
+  CircleUser,
   BookOpen,
   CalendarDays,
   ChartNoAxesCombined,
@@ -9,7 +9,6 @@ import {
   Home,
   LayoutDashboard,
   MoreHorizontal,
-  Plus,
   Repeat2,
   Settings,
   Target,
@@ -30,28 +29,29 @@ interface NavigationItem {
   id: NutriPulseSection
   label: string
   icon: LucideIcon
+  soon?: boolean
 }
 
 const professionalItems: NavigationItem[] = [
   { id: 'today', label: 'Hoje', icon: LayoutDashboard },
   { id: 'patients', label: 'Pacientes', icon: Users },
-  { id: 'evaluations', label: 'Avaliações', icon: ClipboardCheck },
   { id: 'diets', label: 'Dietas', icon: Utensils },
+  { id: 'evaluations', label: 'Avaliações', icon: ClipboardCheck },
   { id: 'calendar', label: 'Agenda', icon: CalendarDays },
-  { id: 'finance', label: 'Financeiro', icon: Wallet },
-  { id: 'reports', label: 'Relatórios', icon: FileText },
   { id: 'settings', label: 'Configurações', icon: Settings },
+  { id: 'finance', label: 'Financeiro', icon: Wallet, soon: true },
+  { id: 'reports', label: 'Relatórios', icon: FileText, soon: true },
 ]
 
 const patientItems: NavigationItem[] = [
   { id: 'home', label: 'Início', icon: Home },
   { id: 'diet', label: 'Minha dieta', icon: Utensils },
-  { id: 'substitutions', label: 'Substituições', icon: Repeat2 },
-  { id: 'diary', label: 'Diário alimentar', icon: BookOpen },
   { id: 'evolution', label: 'Minha evolução', icon: ChartNoAxesCombined },
-  { id: 'goals', label: 'Metas', icon: Target },
-  { id: 'appointments', label: 'Consultas', icon: CalendarDays },
-  { id: 'profile', label: 'Perfil', icon: Activity },
+  { id: 'substitutions', label: 'Substituições', icon: Repeat2, soon: true },
+  { id: 'diary', label: 'Diário alimentar', icon: BookOpen, soon: true },
+  { id: 'goals', label: 'Metas', icon: Target, soon: true },
+  { id: 'appointments', label: 'Consultas', icon: CalendarDays, soon: true },
+  { id: 'profile', label: 'Perfil', icon: CircleUser, soon: true },
 ]
 
 interface Props {
@@ -63,97 +63,72 @@ interface Props {
   children: ReactNode
   onAreaChange: (area: NutriPulseArea) => void
   onNavigate: (section: NutriPulseSection) => void
-  onQuickAction: (action: 'patient' | 'diet') => void
 }
 
-export function NutriPulseShell({ area, section, title, subtitle, headerTools, children, onAreaChange, onNavigate, onQuickAction }: Props) {
+export function BrandMark() {
+  return <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="20" fill="#fff" />
+    <path d="M20 20V5a15 15 0 0 1 13 22.500Z" fill="var(--protein)" /><path d="m20 20 13 7.500a15 15 0 0 1-26 0Z" fill="var(--fat)" /><path d="M20 20 7 27.500A15 15 0 0 1 20 5Z" fill="var(--carb)" />
+    <path d="M20 5v15l13 7.500M20 20 7 27.500" fill="none" stroke="#fff" strokeWidth="2" />
+  </svg>
+}
+
+export function NutriPulseShell({ area, section, title, subtitle, headerTools, children, onAreaChange, onNavigate }: Props) {
   const [moreOpen, setMoreOpen] = useState(false)
-  const [quickOpen, setQuickOpen] = useState(false)
   const items = area === 'professional' ? professionalItems : patientItems
-  const mobilePrimary = area === 'professional' ? ['today', 'calendar', 'patients', 'diets'] : ['home', 'diet', 'diary', 'evolution']
-  const mobileItems = mobilePrimary.map((id) => items.find((item) => item.id === id)).filter((item): item is NavigationItem => Boolean(item))
+  const mobilePrimary = area === 'professional' ? ['today', 'patients', 'diets', 'evaluations'] : ['home', 'diet', 'evolution']
+  const mobileItems = items.filter((item) => mobilePrimary.includes(item.id))
   const remainingItems = items.filter((item) => !mobilePrimary.includes(item.id))
-  const activeItem = items.find((item) => item.id === section)
 
   function navigate(id: NutriPulseSection) {
     onNavigate(id)
     setMoreOpen(false)
+    window.scrollTo(0, 0)
   }
 
-  function chooseAction(action: 'patient' | 'diet') {
-    onQuickAction(action)
-    setQuickOpen(false)
+  function changeArea(next: NutriPulseArea) {
+    if (next !== area) onAreaChange(next)
+    setMoreOpen(false)
+    window.scrollTo(0, 0)
   }
 
-  return <div className="product-shell">
-    <aside className="product-sidebar" aria-label="Navegação principal">
-      <a className="product-brand" href="#inicio" onClick={(event) => { event.preventDefault(); navigate(area === 'professional' ? 'today' : 'home') }}>
-        <span className="product-brand-mark">N</span>
-        <span><strong>{productName}</strong><small>GESTÃO NUTRICIONAL</small></span>
-      </a>
-      <div className="sidebar-demo-tag"><span /> Área demonstrativa</div>
-      <p className="sidebar-label">{area === 'professional' ? 'AMBIENTE PROFISSIONAL' : 'AMBIENTE DO PACIENTE'}</p>
-      <nav className="sidebar-navigation">
-        {items.map((item) => <button key={item.id} className={`sidebar-link ${section === item.id ? 'is-active' : ''}`} onClick={() => navigate(item.id)}>
-          <item.icon size={18} strokeWidth={1.8} aria-hidden="true" /><span>{item.label}</span>
-        </button>)}
+  const areaSwitch = <div className="area-switch" role="group" aria-label="Área do app">
+    <button aria-pressed={area === 'professional'} onClick={() => changeArea('professional')}>Consultório</button>
+    <button aria-pressed={area === 'patient'} onClick={() => changeArea('patient')}>Paciente</button>
+  </div>
+
+  const link = (item: NavigationItem) => <button key={item.id} className="sidebar-link" aria-current={section === item.id ? 'page' : undefined} onClick={() => navigate(item.id)}>
+    <item.icon size={20} strokeWidth={2} aria-hidden="true" /><span>{item.label}</span>
+  </button>
+
+  return <div className="product-shell" data-area={area}>
+    <aside className="product-sidebar">
+      <a className="product-brand" href="#inicio" onClick={(event) => { event.preventDefault(); navigate(area === 'professional' ? 'today' : 'home') }}><BrandMark /><strong>{productName}</strong></a>
+      {areaSwitch}
+      <nav className="sidebar-navigation" aria-label="Navegação principal">
+        {items.filter((item) => !item.soon).map(link)}
+        <p className="sidebar-label">Em breve</p>
+        {items.filter((item) => item.soon).map(link)}
       </nav>
-      <div className="sidebar-footer">
-        <div className="sidebar-avatar">NP</div>
-        <div><strong>{area === 'professional' ? 'Consultório exemplo' : 'Perfil demonstração'}</strong><small>Modo de demonstração</small></div>
-      </div>
+      <p className="sidebar-footer">{area === 'professional' ? 'Os dados ficam só neste navegador. Faça backup em Configurações.' : 'Prévia do que o paciente vê. Esta troca não é um login nem controla permissões.'}</p>
     </aside>
 
     <div className="product-workspace">
-      <header className="product-topbar">
-        <div className="mobile-brand"><span className="product-brand-mark">N</span><strong>{productName}</strong></div>
-        <div className="topbar-context"><span className="topbar-context-label">Você está em</span><span className="topbar-context-value">{area === 'professional' ? 'Ambiente profissional' : 'Área do paciente'}</span></div>
-        <div className="topbar-tools">
-          {headerTools}
-          <button className="area-switch" aria-label={area === 'professional' ? 'Visualizar área do paciente' : 'Voltar ao ambiente profissional'} onClick={() => { onAreaChange(area === 'professional' ? 'patient' : 'professional'); setMoreOpen(false) }}>
-            <span className="area-switch-icon"><Users size={16} /></span>
-            <span>{area === 'professional' ? 'Área do paciente' : 'Área profissional'}</span>
-          </button>
-        </div>
-      </header>
-
-      <div className="demo-banner" role="note">
-        <span className="demo-banner-icon">i</span>
-        <span><strong>Demonstração visual.</strong> A troca entre áreas não representa login nem controla permissões. Dados de exemplo estão identificados.</span>
-      </div>
-
+      <header className="mobile-topbar"><span className="product-brand"><BrandMark /><strong>{productName}</strong></span>{areaSwitch}</header>
       <main className="product-main">
-        <div className="content-heading">
-          <div><p className="content-eyebrow">{area === 'professional' ? 'NUTRIPULSE PROFISSIONAL' : 'NUTRIPULSE PACIENTE'}</p><h1>{title}</h1><p>{subtitle}</p></div>
-          {activeItem && <span className="active-section-pill"><activeItem.icon size={15} />{activeItem.label}</span>}
-        </div>
+        <div className="content-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{headerTools}</div>
         {children}
       </main>
-
-      <footer className="product-footer">NutriPulse · Dados do SOMACS ficam neste navegador; a Agenda Google é conectada separadamente.</footer>
+      <footer className="product-footer">{area === 'patient' ? 'Prévia da área do paciente. Não é um login nem controla permissões.' : 'Os dados ficam só neste navegador.'} A Agenda Google é conectada à parte.</footer>
     </div>
 
-    <nav className="mobile-bottom-nav" aria-label="Navegação mobile">
-      {mobileItems.map((item) => <button key={item.id} className={section === item.id ? 'is-active' : ''} onClick={() => navigate(item.id)} aria-current={section === item.id ? 'page' : undefined}>
-        <item.icon size={19} strokeWidth={1.8} /><span>{item.label}</span>
-      </button>)}
-      <button className={moreOpen || remainingItems.some((item) => item.id === section) ? 'is-active' : ''} onClick={() => { setMoreOpen(!moreOpen); setQuickOpen(false) }} aria-expanded={moreOpen}>
-        {moreOpen ? <X size={19} /> : <MoreHorizontal size={19} />}<span>Mais</span>
-      </button>
+    <nav className="mobile-bottom-nav" aria-label="Navegação do celular">
+      {mobileItems.map((item) => <button key={item.id} onClick={() => navigate(item.id)} aria-current={section === item.id ? 'page' : undefined}><item.icon size={22} aria-hidden="true" /><span>{item.label}</span></button>)}
+      <button data-active={remainingItems.some((item) => item.id === section) || undefined} onClick={() => setMoreOpen(!moreOpen)} aria-expanded={moreOpen}>{moreOpen ? <X size={22} aria-hidden="true" /> : <MoreHorizontal size={22} aria-hidden="true" />}<span>Mais</span></button>
     </nav>
 
-    {moreOpen && <div className="mobile-more-menu" role="menu">
-      <p>{area === 'professional' ? 'Outras áreas profissionais' : 'Outras áreas do paciente'}</p>
-      {remainingItems.map((item) => <button key={item.id} role="menuitem" className={section === item.id ? 'is-active' : ''} onClick={() => navigate(item.id)}><item.icon size={17} />{item.label}</button>)}
+    {moreOpen && <div className="mobile-menu mobile-more-menu">
+      {remainingItems.map((item) => <button key={item.id} aria-current={section === item.id ? 'page' : undefined} onClick={() => navigate(item.id)}><item.icon size={20} aria-hidden="true" />{item.label}{item.soon && <small>Em breve</small>}</button>)}
     </div>}
-
-    {area === 'professional' && <>
-      <button className="mobile-quick-button" aria-label="Abrir ações rápidas" onClick={() => { setQuickOpen(!quickOpen); setMoreOpen(false) }}>{quickOpen ? <X size={21} /> : <Plus size={22} />}</button>
-      {quickOpen && <div className="quick-actions-menu" role="menu">
-        <strong>Acesso rápido</strong>
-        <button role="menuitem" onClick={() => chooseAction('patient')}><Users size={17} />Cadastrar paciente</button>
-        <button role="menuitem" onClick={() => chooseAction('diet')}><Utensils size={17} />Montar dieta</button>
-      </div>}
-    </>}
   </div>
 }

@@ -1,7 +1,182 @@
-#root{min-height:100vh}.app-shell{min-height:100vh;background:var(--page);color:var(--text);padding-bottom:20px}.app-header{position:sticky;top:0;z-index:5;padding:16px max(20px,calc((100vw - 1080px)/2));background:var(--page);border-bottom:1px solid var(--line)}.header-main,.header-tools,.brand-block,.backup-actions,.page-heading,.patient-card-heading,.patient-card-actions,.meal-card-top,.meal-card-bottom,.save-plan-actions,.history-card-heading,.patient-mode-tools,.patient-view-top,.patient-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand-block{justify-content:flex-start;gap:10px}.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:19px}.brand-block strong,.brand-block small{display:block}.brand-block strong{font-size:16px;letter-spacing:.13em}.brand-block small{margin-top:3px;color:var(--muted);font-size:8px;letter-spacing:.16em}.header-tools{margin-top:14px;justify-content:flex-start}.header-patient-select{width:min(250px,34vw)}.header-patient-select,.field-label,.patient-mode-tools label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:10px}.header-patient-select select{width:100%}.backup-actions{margin-left:auto;flex-wrap:wrap}.button{min-height:40px;padding:9px 14px;border-radius:6px;font-weight:650;font-size:11px;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}.button:active{transform:translateY(1px)}.button:disabled{opacity:.45;cursor:not-allowed}.button-primary{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}.button-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}.button-secondary{background:var(--surface-2);border:1px solid var(--line);color:var(--text)}.button-secondary:hover,.button-quiet:hover{border-color:var(--accent);color:var(--accent)}.button-quiet{background:transparent;border:1px solid transparent;color:var(--muted)}.button-patient-mode{margin-left:auto;background:#211b16;border:1px solid #55331d;color:var(--accent);white-space:nowrap}.button-patient-mode span{margin-right:6px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.global-notice{position:fixed;z-index:10;right:18px;top:14px;max-width:min(440px,calc(100vw - 36px));padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;background:var(--surface-2);box-shadow:0 10px 30px #0008;display:flex;align-items:center;gap:14px;font-size:11px}.global-notice button{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}.main-nav{display:flex;gap:7px;max-width:1080px;margin:18px auto 0;padding:0 20px}.main-nav button{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font-size:11px;cursor:pointer}.main-nav button span{font-size:15px}.main-nav button.active{background:#2b1c12;border-color:#58351f;color:var(--accent)}.app-main{max-width:1080px;margin:0 auto;padding:20px 20px 90px}.page-panel{width:100%}.page-heading{align-items:flex-start;margin:5px 0 20px}.page-heading h1{margin:4px 0 5px;font-size:27px;letter-spacing:-.03em}.page-heading h2{margin:0}.page-description{margin:0;color:var(--muted);font-size:12px;line-height:1.55}.eyebrow{margin:0;color:var(--accent);font-size:9px;font-weight:750;letter-spacing:.15em}.privacy-hint{margin:0 0 14px;color:var(--muted);font-size:10px}.patient-list,.history-list,.meal-list{display:grid;gap:13px}.patient-card,.history-card,.meal-card,.daily-totals,.empty-panel{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:17px}.patient-card.selected{border-color:#75421f;box-shadow:inset 3px 0 var(--accent)}.patient-card-heading{justify-content:flex-start}.patient-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#33251a;color:var(--accent);font-weight:800}.patient-card-name{flex:1}.patient-card-name h2,.history-card h2{margin:0;font-size:16px}.selected-label,.version-pill{display:inline-block;margin-top:4px;color:var(--accent);font-size:8px;letter-spacing:.1em;font-weight:700}.patient-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.patient-details div{min-width:0}.patient-details dt{margin-bottom:4px;color:var(--muted);font-size:9px}.patient-details dd{margin:0;color:var(--text);font-size:11px;line-height:1.45;overflow-wrap:anywhere}.patient-card-actions{justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px}.modal-backdrop{position:fixed;z-index:20;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.modal-card{width:min(100%,520px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:13px}.modal-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}.modal-heading h2{margin:5px 0 0;font-size:20px}.icon-close{border:0;background:transparent;color:var(--muted);font-size:25px;cursor:pointer}.modal-card label,.field-label{min-width:0}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}.editor-toolbar,.plan-options{display:grid;grid-template-columns:1fr 1.2fr;gap:13px;margin-bottom:13px}.plan-options{grid-template-columns:minmax(150px,.4fr) minmax(0,1.6fr)}.field-label{font-weight:600}.field-label>span{font-size:8px;font-weight:500;color:var(--muted)}input,select,textarea{width:100%;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);padding:9px 10px;font:inherit;font-size:12px;outline:none}textarea{resize:vertical;line-height:1.5}input::placeholder,textarea::placeholder{color:#848b85}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #ff7a1a20}input[type=number]{appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}.optional-tag{margin-left:4px;color:#b7a08e!important;font-size:8px!important;letter-spacing:.08em}.input-suffix,.quantity-fields{display:flex;align-items:center}.input-suffix input{border-radius:6px 0 0 6px}.input-suffix>span{height:40px;display:grid;place-items:center;padding:0 11px;border:1px solid var(--line);border-left:0;border-radius:0 6px 6px 0;background:var(--surface-2);color:var(--muted)}.meal-list-heading{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px}.meal-list-heading h2,.daily-totals h2{margin:4px 0 0;font-size:18px}.empty-panel{min-height:135px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}.empty-panel-mark{color:var(--accent);font-size:26px}.empty-panel strong{margin-top:7px;font-size:14px}.empty-panel p{max-width:390px;margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.55}.meal-card{padding:15px}.meal-card-top{display:grid;grid-template-columns:30px minmax(0,1fr) 112px auto;align-items:end;gap:9px}.meal-number{align-self:center;color:var(--accent);font-size:11px;font-weight:750}.meal-name-field input,.meal-time-field input{margin-top:1px}.meal-actions{display:flex;gap:4px;padding-bottom:1px}.icon-action{width:34px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--muted);font-size:19px;cursor:pointer}.icon-action:hover{border-color:var(--accent);color:var(--accent)}.danger-action:hover,.food-delete:hover{border-color:#bd544c;color:#ff7269}.no-foods{margin:14px 0 5px 39px;color:var(--muted);font-size:10px}.food-list{display:grid;gap:10px;margin:12px 0 0 39px}.food-card{padding:12px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2)}.food-main-fields{display:grid;grid-template-columns:minmax(0,1fr) 140px 34px;align-items:end;gap:8px}.food-quantity-field .quantity-fields{gap:5px}.food-quantity-field select{width:82px}.food-delete{height:40px}.substitution-field{display:block;margin-top:10px}.nutrient-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.nutrient-field{font-size:9px}.nutrient-field input{margin-top:5px}.copy-food{margin-top:9px;padding:4px 0;border:0;background:transparent;color:var(--muted);font-size:9px;cursor:pointer}.copy-food:hover{color:var(--accent)}.meal-card-bottom{align-items:center;margin:12px 0 0 39px;padding-top:10px;border-top:1px solid var(--line)}.add-food-button{padding-left:0}.nutrient-summary{display:flex;align-items:center;gap:13px}.nutrient-summary>div{text-align:right}.nutrient-summary span{display:block;color:var(--muted);font-size:8px}.nutrient-summary strong{display:block;margin-top:3px;font-size:10px}.nutrient-summary strong small{font-weight:500;color:var(--muted);font-size:8px}.daily-totals{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:17px;padding:16px}.daily-totals>div:first-child>p:last-child{margin:6px 0 0;color:var(--muted);font-size:9px}.nutrient-summary-large{gap:15px}.nutrient-summary-large strong{font-size:12px}.save-plan-bar{position:sticky;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin:15px -4px 0;padding:12px 4px 8px;background:linear-gradient(0deg,var(--page) 75%,transparent)}.save-plan-bar>small{color:var(--muted);font-size:9px}.save-plan-actions{gap:8px}.inline-notice{align-self:flex-start;margin:0;color:var(--accent);font-size:10px}.history-card{display:grid;gap:12px}.history-card-heading{align-items:flex-start}.history-card-heading h2{margin-top:5px}.history-meta{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:10px}.history-empty{margin-top:12px}.patient-mode-shell{min-height:100vh;background:var(--page);padding:14px 18px 28px}.patient-mode-tools{max-width:760px;margin:0 auto 15px}.patient-mode-tools label{flex-direction:row;align-items:center;gap:8px}.patient-mode-tools select{width:auto;min-width:130px}.patient-view{max-width:760px;margin:0 auto;padding:22px 0 20px}.patient-view-top{padding-bottom:12px;border-bottom:1px solid var(--line)}.patient-view-brand{font-size:13px;letter-spacing:.15em;font-weight:800}.patient-view-label{color:var(--accent);font-size:9px;letter-spacing:.13em;font-weight:700}.patient-plan-header{padding:27px 0 18px}.patient-plan-header h1{margin:8px 0;font-size:32px;line-height:1.15}.patient-plan-date{color:var(--muted);font-size:11px}.patient-observations{margin:15px 0 0;padding:12px 14px;border-left:2px solid var(--accent);background:var(--surface);color:#e0e5e0;font-size:13px;line-height:1.55}.patient-day-summary{padding:15px 16px;background:var(--surface);border:1px solid var(--line);border-radius:8px}.patient-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:11px}.patient-totals>div{display:flex;flex-direction:column;gap:4px}.patient-totals span{color:var(--muted);font-size:10px}.patient-totals strong{font-size:16px}.patient-totals small{font-size:10px;color:var(--muted)}.protein-target{margin:12px 0 0;color:var(--accent);font-size:11px}.patient-meals{display:grid;gap:13px;margin-top:16px}.patient-meal{padding:17px 18px;background:var(--surface);border:1px solid var(--line);border-radius:8px}.patient-meal-heading{display:flex;align-items:center;gap:12px;padding-bottom:11px;border-bottom:1px solid var(--line)}.patient-meal-index{color:var(--accent);font-size:12px;font-weight:800}.patient-meal-heading h2{margin:0;font-size:20px}.patient-meal-heading time{display:block;margin-top:3px;color:var(--accent);font-size:12px}.patient-meal ul{list-style:none;margin:0;padding:0}.patient-meal li{padding:13px 0;border-bottom:1px solid var(--line)}.patient-meal li:last-child{border:0}.patient-food-main{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.patient-food-main strong{font-size:16px}.patient-food-main span{color:var(--accent);font-size:14px;white-space:nowrap}.patient-substitutions,.patient-food-nutrients{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}.patient-meal-total{display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.patient-meal-total strong{color:var(--text);text-align:right}.patient-no-foods,.patient-no-meals{color:var(--muted);font-size:12px}.patient-no-meals{margin-top:18px;padding:20px;background:var(--surface);border-radius:8px}.patient-controls{justify-content:flex-end;margin:17px 0}.patient-disclaimer{margin:18px 0 0;color:var(--muted);font-size:9px;text-align:center}.patient-empty-view{min-height:100vh;display:flex;flex-direction:column}.patient-empty{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;max-width:760px;width:100%;margin:0 auto}.patient-empty-symbol{color:var(--accent);font-size:30px}.patient-empty h1{margin:8px 0;font-size:34px}.patient-empty>p:not(.eyebrow){max-width:380px;color:var(--muted);font-size:14px;line-height:1.6}.app-footer{max-width:1080px;margin:0 auto;padding:14px 20px;color:var(--muted);font-size:9px}.print-page{display:none}
+/* Editor de dieta */
+.plan-editor { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 24px; }
+.plan-basics { display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: end; gap: 14px 16px; }
+.meal-card { border-radius: 10px; background: #fff; }
+.meal-card > header { display: grid; grid-template-columns: 122px minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 18px 20px; border-radius: 10px 10px 0 0; background: var(--jabuticaba); color: #fff; }
+.meal-card > header input { border-color: transparent; }
+.meal-card > header .meal-name { font: 800 18px/1.3 var(--display); }
+.meal-card > header .icon-action { color: #fff; }
+.meal-card > header .icon-action:hover { background: #ffffff26; }
+.meal-card > header :focus-visible { outline-color: var(--maracuja); }
+.meal-actions { display: flex; }
+.food-row { display: grid; gap: 12px; margin: 0 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.food-main-fields { display: grid; grid-template-columns: minmax(0, 1fr) 100px 150px auto; align-items: end; gap: 10px; }
+.nutrient-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.nutrient-grid input { border-bottom-width: 5px; }
+.nutrient-protein input { border-bottom-color: var(--protein); }
+.nutrient-carbohydrates input { border-bottom-color: var(--carb); }
+.nutrient-fat input { border-bottom-color: var(--fat); }
+.food-extra-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.food-note { color: var(--muted); font-size: 14px; }
+.meal-card > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; }
+.meal-card > footer p { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; }
+.meal-card > footer strong { font-weight: 600; }
+.add-meal { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 10px; border: 2px dashed var(--jabuticaba); border-radius: 10px; font: 800 18px var(--display); }
+.add-meal:hover { border-style: solid; background: #fff; }
+.plan-summary { position: sticky; top: 24px; display: grid; gap: 18px; padding: 22px; border-radius: 10px; }
+.plan-summary-copy { display: grid; gap: 14px; }
+.plan-summary .macro-legend { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.plan-summary .macro-legend > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.plan-summary .macro-legend dt { align-self: center; }
+.plan-summary .macro-legend dd { display: flex; align-items: baseline; gap: 6px; margin: 0; }
+.plan-summary .macro-legend strong { font-size: 19px; }
+.plan-summary .macro-legend span { min-width: 38px; text-align: right; }
+.plan-summary-actions { display: grid; gap: 8px; }
+.summary-note { font-size: 14px; line-height: 1.4; }
+.protein-goal p { margin-bottom: 5px; font-size: 15px; font-weight: 500; }
+.protein-goal > div { height: 12px; overflow: hidden; border-radius: 6px; background: #fff; }
+.protein-goal i { display: block; height: 100%; background: var(--protein); }
 
-@media(max-width:700px){.app-header{padding:12px 15px}.header-main{gap:8px}.brand-block{gap:8px}.brand-mark{width:32px;height:32px;font-size:17px}.brand-block strong{font-size:14px}.brand-block small{font-size:7px}.button{min-height:38px;padding:8px 10px;font-size:10px}.button-patient-mode{max-width:170px;white-space:normal;line-height:1.2}.header-tools{align-items:flex-end;gap:8px;margin-top:11px}.header-patient-select{width:42%}.header-patient-select,.field-label{font-size:9px}.backup-actions{gap:5px}.backup-actions .button{padding:7px 8px;font-size:9px}.main-nav{position:fixed;z-index:8;inset:auto 0 0;max-width:none;margin:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--nav-bg);border-top:1px solid var(--line)}.main-nav button{min-height:48px;flex-direction:column;justify-content:center;gap:2px;padding:4px;border-radius:6px;font-size:9px}.main-nav button span{font-size:16px}.app-main{padding:18px 14px 105px}.page-heading{gap:8px}.page-heading h1{font-size:24px}.page-description{font-size:10px}.page-heading>.button{flex:0 0 auto}.patient-card,.history-card,.meal-card,.daily-totals{padding:13px}.patient-card-heading{gap:8px}.patient-card-name h2{font-size:14px}.patient-details{grid-template-columns:1fr;gap:9px;margin:13px 0}.patient-details div{display:grid;grid-template-columns:85px minmax(0,1fr);gap:7px}.patient-details dt{margin:0}.patient-details dd{font-size:10px}.patient-card-actions{gap:7px}.modal-backdrop{align-items:flex-end;padding:0}.modal-card{width:100%;max-height:92dvh;border-radius:14px 14px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.editor-toolbar{grid-template-columns:1fr;gap:10px}.plan-options{grid-template-columns:1fr;gap:10px}.meal-list-heading{align-items:flex-end;gap:8px}.meal-list-heading h2{font-size:16px}.meal-list-heading>.button{padding:8px;font-size:9px}.meal-card-top{grid-template-columns:22px minmax(0,1fr) 92px auto;gap:6px}.meal-number{font-size:10px}.meal-actions{gap:3px}.icon-action{width:30px;height:38px}.food-list{margin-left:0}.no-foods{margin-left:0}.food-main-fields{grid-template-columns:minmax(0,1fr) 120px 32px;gap:6px}.nutrient-grid{gap:5px}.nutrient-field{font-size:8px}.nutrient-field input{padding:8px 6px;font-size:10px}.meal-card-bottom{margin-left:0;align-items:flex-start;flex-direction:column;gap:4px}.nutrient-summary{width:100%;justify-content:space-between;gap:5px}.nutrient-summary span{font-size:7px}.daily-totals{align-items:flex-start;flex-direction:column}.nutrient-summary-large{width:100%}.save-plan-bar{margin-top:12px}.save-plan-actions{width:100%}.save-plan-actions .button{flex:1}.save-plan-bar>small{align-self:flex-start;line-height:1.4}.history-card-heading h2{font-size:14px}.patient-mode-shell{padding:10px 14px 25px}.patient-mode-tools{align-items:flex-end;gap:8px}.patient-mode-tools label{display:block;font-size:8px}.patient-mode-tools select{display:block;max-width:150px;margin-top:3px}.patient-mode-tools .button{font-size:9px}.patient-plan-header{padding:20px 0 14px}.patient-plan-header h1{font-size:26px}.patient-plan-date{font-size:10px}.patient-observations{font-size:12px}.patient-day-summary{padding:12px}.patient-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.patient-totals span{font-size:10px}.patient-totals strong{font-size:15px}.patient-meals{gap:10px;margin-top:12px}.patient-meal{padding:14px}.patient-meal-heading h2{font-size:19px}.patient-food-main strong{font-size:15px}.patient-food-main span{font-size:13px}.patient-meal-total{font-size:9px}.patient-disclaimer{font-size:8px;line-height:1.5}.patient-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.app-footer{padding:10px 14px 92px;font-size:8px}}
+/* Versões salvas */
+.history-list { display: grid; gap: 12px; }
+.history-card { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 16px 22px 16px 16px; border-radius: 10px; background: #fff; }
+.history-card .plate { padding: 4px; border-radius: 50%; background: var(--maracuja); }
+.history-card .plate text { display: none; }
+.history-card h2 { margin-bottom: 4px; font-size: 20px; overflow-wrap: anywhere; }
+.history-card p + p { color: var(--muted); font-size: 15px; }
 
-@media(max-width:390px){.header-tools{align-items:center}.header-patient-select{width:40%}.backup-actions{gap:3px}.backup-actions .button{padding:7px 6px;font-size:8px}.meal-card-top{grid-template-columns:20px minmax(0,1fr) 84px auto;gap:5px}.meal-name-field,.meal-time-field{font-size:8px}.meal-card-top input{padding:8px 6px;font-size:10px}.food-main-fields{grid-template-columns:minmax(0,1fr) 106px 30px}.food-main-fields input,.food-main-fields select{padding:8px 6px;font-size:10px}.nutrient-field{font-size:7px}.nutrient-field input{font-size:9px}.patient-mode-tools{align-items:center}.patient-mode-tools select{min-width:110px}}
+/* Minha dieta */
+.patient-observations { padding: 20px 24px; border-radius: 10px; background: #fff; }
+.patient-observations h2 { margin-bottom: 6px; font-size: 20px; }
+.patient-observations p { max-width: 72ch; white-space: pre-line; }
+.patient-meals { display: grid; }
+.patient-meal { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; }
+.patient-meal > time { padding-top: 20px; font: 900 25px/1.2 var(--display); }
+.patient-meal > div { margin-bottom: 14px; padding: 20px 24px; border-radius: 10px; background: #fff; }
+.patient-meal h2 { font-size: 22px; }
+.patient-meal ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.patient-meal li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.patient-meal p { color: var(--muted); font-size: 15px; }
+.patient-food-main { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; font-size: 18px; }
+.patient-food-main strong, .patient-food-main span { font-weight: 600; }
+.patient-meal .patient-substitutions { color: var(--couve); font-weight: 500; }
+.patient-meal .patient-meal-total { padding-top: 12px; color: var(--text); font-weight: 500; }
 
-@media print{@page{size:A4;margin:15mm}body{background:#fff!important;color:#171717!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.app-shell,.patient-mode-shell{display:none!important}.print-page{display:block!important;max-width:none;margin:0;padding:0;background:#fff;color:#171717;font-family:Arial,sans-serif;font-size:10pt}.print-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:8mm;border-bottom:2px solid #ff7a1a;color:#171717}.print-header strong{font-size:18pt;letter-spacing:2px}.print-header span{font-size:8pt;letter-spacing:1.5px}.print-title{padding:10mm 0 6mm}.print-title p{margin:0;color:#555;font-size:9pt}.print-title h1{margin:3mm 0 0;font-size:22pt}.print-daily-total,.print-observations{padding:4mm 0;border-top:1px solid #ddd}.print-daily-total h2,.print-observations h2,.print-meal-title h2{margin:0 0 2mm;font-size:12pt}.print-daily-total p,.print-observations p{margin:1mm 0;font-size:9pt;line-height:1.5}.print-meal{break-inside:avoid;padding:5mm 0;border-top:1px solid #ddd}.print-meal-title{display:flex;justify-content:space-between;align-items:baseline}.print-meal-title time{font-weight:bold}.print-meal ul{margin:2mm 0 0;padding:0;list-style:none}.print-meal li{padding:2mm 0;border-bottom:1px solid #eee}.print-meal li p,.print-meal li small{display:block;margin:1mm 0 0;color:#555;font-size:8pt}.print-meal-total{margin:2mm 0 0;font-size:9pt;font-weight:bold}.print-disclaimer{margin-top:8mm;padding-top:3mm;border-top:1px solid #ccc;color:#555;font-size:8pt}}
+/* Avaliações e evolução */
+.tracking-form > p, .muted-copy { max-width: 72ch; margin-top: 6px; color: var(--muted); }
+.tracking-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin: 18px 0; }
+.wide-field { grid-column: 1 / -1; }
+.tracking-form > .wide-field { margin: 18px 0; }
+.record-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.tracking-card h2 + .record-row, .tracking-card h2 + .exercise-progress, .tracking-card h2 + .review-card { margin-top: 14px; }
+.record-row > div, .exercise-progress, .patient-progress-row { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
+.record-row strong, .exercise-progress strong, .patient-progress-row strong { font-size: 17px; font-weight: 600; }
+.record-row span, .record-row small, .exercise-progress small, .patient-progress-row small { color: var(--muted); font-size: 15px; }
+.exercise-progress, .patient-progress-row, .review-card { padding: 14px 0; border-top: 1px solid var(--line); }
+.weight-chart { margin: 16px 0; }
+.weight-chart figcaption { margin-bottom: 6px; font-weight: 500; }
+.weight-chart > div { height: 230px; }
+.consent-row, .patient-consent { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-size: 16px; font-weight: 400; }
+.photo-date-field, .patient-photo-date { max-width: 220px; margin-bottom: 14px; }
+.upload-button, .patient-photo-upload { position: relative; width: fit-content; overflow: hidden; }
+.upload-button:has(:disabled), .patient-photo-upload:has(:disabled) { opacity: .45; }
+.upload-button:focus-within, .patient-photo-upload:focus-within { outline: 3px solid var(--goiaba); outline-offset: 2px; }
+.upload-button input, .patient-photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-button input:disabled, .patient-photo-upload input:disabled { cursor: not-allowed; }
+.photo-interval { margin-top: 16px; font-weight: 500; }
+.photo-comparison, .patient-photo-comparison { display: grid; max-width: 640px; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+.photo-comparison figure, .patient-photo-comparison figure { margin: 0; }
+.photo-comparison img, .patient-photo-comparison img { width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; object-fit: cover; }
+.photo-comparison figcaption, .patient-photo-comparison figcaption { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
+.review-card { display: grid; gap: 8px; }
+.review-card h3 { margin-top: 4px; font-size: 17px; }
+.review-card ul { max-width: 75ch; margin: 0; padding-left: 20px; list-style: disc; }
+.review-card small { color: var(--muted); font-size: 14px; }
+.review-heading { display: flex; justify-content: space-between; gap: 12px; }
+.review-heading strong { font: 800 19px var(--display); }
+.patient-progress > .weight-chart { margin: 0; padding: 22px; border-radius: 10px; background: #fff; }
+.patient-progress-grid { display: grid; gap: 12px; }
+.patient-progress-card { border-radius: 10px; background: #fff; }
+.patient-progress-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-radius: 10px; text-align: left; }
+.patient-progress-toggle > span:first-child { display: grid; gap: 2px; }
+.patient-progress-toggle strong { font: 800 20px/1.3 var(--display); }
+.patient-progress-toggle small { color: var(--muted); font-size: 15px; }
+.patient-progress-chevron { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; background: var(--maracuja); font-size: 24px; line-height: 1; }
+.patient-progress-content { padding: 0 22px 22px; }
+
+/* Agenda */
+.google-calendar-page { display: grid; max-width: 860px; gap: 18px; }
+.google-calendar-connection { display: flex; align-items: center; gap: 18px; background: var(--couve); color: #fff; }
+.google-calendar-icon svg { width: 34px; height: 34px; }
+.google-calendar-connection-copy { flex: 1; }
+.google-calendar-connection-copy p { margin-top: 4px; }
+.google-calendar-connected { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.google-calendar-connected span { width: 10px; height: 10px; border-radius: 50%; background: var(--maracuja); }
+.google-calendar-setup { display: flex; gap: 16px; }
+.google-calendar-setup-icon { flex: none; color: var(--goiaba); }
+.google-calendar-setup h3 { font-size: 20px; }
+.google-calendar-setup p { max-width: 72ch; margin-top: 10px; }
+.google-calendar-setup a { color: var(--goiaba-escuro); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.google-calendar-setup code { padding: 1px 5px; border-radius: 4px; background: var(--chuchu); font-size: .88em; overflow-wrap: anywhere; }
+.google-calendar-toolbar, .google-calendar-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.google-calendar-disconnect { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-left: auto; padding: 0 10px; text-decoration: underline; text-underline-offset: 4px; }
+.google-calendar-form { display: grid; gap: 16px; }
+.google-calendar-form h3 { font-size: 21px; }
+.google-calendar-form-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+.google-calendar-privacy, .google-calendar-footnote { color: var(--muted); font-size: 14px; }
+.google-calendar-message { display: flex; gap: 10px; padding: 14px 18px; border-radius: 8px; font-weight: 500; }
+.google-calendar-message svg { flex: none; margin-top: 4px; }
+.google-calendar-message.is-error { background: var(--goiaba-polpa); color: var(--goiaba-escuro); }
+.google-calendar-message.is-success { background: #fff; color: var(--couve); }
+.google-calendar-events { display: grid; gap: 18px; }
+.google-calendar-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.google-calendar-section-heading h2 { font-size: 25px; }
+.google-calendar-day > h3 { margin-bottom: 8px; font-size: 18px; }
+.google-calendar-day > h3::first-letter { text-transform: uppercase; }
+.google-calendar-day-events { display: grid; overflow: hidden; border-radius: 10px; }
+.google-calendar-event { display: flex; align-items: center; gap: 18px; padding: 14px 18px; border-radius: 0; }
+.google-calendar-event + .google-calendar-event { border-top: 1px solid var(--line); }
+.google-calendar-event > time { min-width: 112px; font: 800 17px var(--display); }
+.google-calendar-event-copy { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.google-calendar-event-copy strong { font-weight: 600; }
+.google-calendar-event-copy p { color: var(--muted); font-size: 15px; white-space: pre-line; }
+.google-calendar-event > a { display: grid; width: 44px; height: 44px; place-items: center; }
+.google-calendar-empty { display: grid; gap: 8px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 1120px) {
+  .plan-editor { grid-template-columns: minmax(0, 1fr); }
+  .plan-summary .macro-legend strong { font-size: 17px; }
+  .plan-summary { position: static; grid-template-columns: 190px minmax(0, 1fr) 210px; align-items: center; order: -1; }
+  .plan-summary > .summary-note { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .plan-summary { grid-template-columns: 128px minmax(0, 1fr); gap: 16px; padding: 18px; }
+  .plan-summary-actions { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+  .plan-summary-actions .button { padding-inline: 8px; font-size: 15px; }
+  .plan-summary-actions .button-dark, .plan-summary-actions .button-plain { grid-column: 1 / -1; }
+  .plan-summary .macro-legend dt { gap: 5px; font-size: 13px; }
+  .plan-summary .macro-legend strong { font-size: 15px; }
+  .plan-summary .macro-legend span { min-width: 30px; font-size: 14px; }
+  .plan-basics, .food-extra-fields { grid-template-columns: minmax(0, 1fr); }
+  .meal-card > header { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
+  .meal-card > header label:nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+  .food-row { margin: 0 16px; }
+  .food-main-fields { grid-template-columns: minmax(70px, 1fr) minmax(0, 1.4fr) auto; }
+  .food-name-field { grid-column: 1 / -1; }
+  .nutrient-grid { grid-template-columns: 1fr 1fr; }
+  .meal-card > footer { padding: 14px 16px; }
+  .history-card { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .history-card .button { grid-column: 1 / -1; }
+  .patient-meal { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .patient-meal > time { padding-top: 6px; }
+  .patient-meal > div { padding: 18px 16px; }
+  .tracking-fields { grid-template-columns: 1fr 1fr; }
+  .google-calendar-form-row { grid-template-columns: 1fr 1fr; }
+  .google-calendar-form-row label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 370px) {
+  .plan-summary { grid-template-columns: minmax(0, 1fr); }
+  .plan-summary .plate { max-width: 180px; margin-inline: auto; }
+}

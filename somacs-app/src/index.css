@@ -1,26 +1,79 @@
 @import "tailwindcss";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
+
+/* Fontes locais (licença OFL em src/assets/fonts). Bitter: títulos e números. Fira Sans: interface. */
+@font-face { font-family: "Bitter"; src: url("./assets/fonts/bitter-variable.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("./assets/fonts/fira-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("./assets/fonts/fira-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("./assets/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
 
 :root {
-  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #152c2a;
-  background: #f8fafc;
+  --jabuticaba: #2a1230;
+  --jabuticaba-claro: #4a2753;
+  --goiaba: #cf2a56;
+  --goiaba-escuro: #ab1d43;
+  --goiaba-polpa: #fbe3e8;
+  --maracuja: #f4b41a;
+  --maracuja-claro: #fde9b4;
+  --couve: #2c7548;
+  --couve-escuro: #17422c;
+  --chuchu: #e9efdc;
+  --chuchu-claro: #f5f8ee;
+
+  --page: var(--chuchu);
+  --surface: #fff;
+  --line: #d3dcc1;
+  --field-line: #8f8794;
+  --text: var(--jabuticaba);
+  --muted: #62566a;
+
+  /* Cada macro tem sempre a mesma cor, em qualquer tela. */
+  --protein: var(--goiaba);
+  --carb: var(--maracuja);
+  --fat: var(--couve);
+
+  --display: "Bitter", Rockwell, Georgia, serif;
+  --body: "Fira Sans", "Gill Sans", "Trebuchet MS", sans-serif;
+
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--page);
   color-scheme: light;
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-weight: 400;
-  font-optical-sizing: auto;
 }
 
 * { box-sizing: border-box; }
 html, body, #root { min-width: 320px; min-height: 100%; margin: 0; }
-body { min-height: 100vh; background: #f8fafc; }
+body { min-height: 100vh; background: var(--page); color: var(--text); }
+h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: 800; letter-spacing: -.015em; line-height: 1.15; text-wrap: balance; }
+p { margin: 0; }
 button, input, select, textarea { font: inherit; }
-button { color: inherit; }
-a { color: inherit; text-decoration: none; }
-::selection { background: #c7e9e5; color: #113d39; }
+button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; }
+::selection { background: var(--maracuja); color: var(--jabuticaba); }
+:focus-visible { outline: 3px solid var(--goiaba); outline-offset: 2px; }
+
+input, select, textarea {
+  width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px;
+  border: 1.5px solid var(--field-line); border-radius: 6px;
+  background-color: #fff; color: var(--text); font-size: 16px; font-weight: 400;
+}
+textarea { line-height: 1.5; resize: vertical; }
+select {
+  padding-right: 34px; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232a1230' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 12px center; background-repeat: no-repeat; background-size: 11px;
+}
+input::placeholder, textarea::placeholder { color: #776c7d; opacity: 1; }
+input:hover, select:hover, textarea:hover { border-color: var(--jabuticaba); }
+input:focus, select:focus, textarea:focus { border-color: var(--goiaba); outline: 3px solid #cf2a5633; outline-offset: 0; }
+input[type=checkbox] { width: 20px; min-height: 20px; flex: 0 0 20px; padding: 0; accent-color: var(--goiaba); }
+input[type=number] { appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

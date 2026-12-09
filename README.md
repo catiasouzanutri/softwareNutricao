@@ -11,7 +11,9 @@ Este README é o guia principal para entender o estado do código, executar o ap
 | Etapa 0 — arquitetura | Documentada | Proposta para evoluir o SOMACS para um sistema único com áreas profissional e paciente. |
 | Etapa 1 — interface | Implementada | Navegação, demonstrações visuais e recursos locais existentes foram preservados. Os dados de exemplo são fictícios. |
 | Etapa 2 — contas e permissões | Código preparado | Há telas de acesso, migração PostgreSQL/RLS, cadastro profissional e convite de paciente. Falta configurar um projeto Supabase e validar o fluxo nele. |
-| Etapa 3 em diante | Não iniciadas | Os módulos clínicos ainda não foram migrados para um banco compartilhado. |
+| Etapa 3 — cadastro e prontuário | Funciona no modo local; versão com login preparada | Ficha completa, linha do tempo, documentos, convite e registros LGPD. Falta validar em um projeto Supabase. Veja [`docs/etapa-3.md`](docs/etapa-3.md). |
+| Redesign da interface | Pronto | Identidade "Jabuticaba": cores, fontes locais e prato de macros. Veja [`docs/design-system.md`](docs/design-system.md). |
+| Etapa 4 em diante | Não iniciadas | Dietas, agenda e financeiro ainda não foram migrados para um banco compartilhado. |
 | Google Agenda | Integração no código | Lê os próximos 30 dias e cria eventos depois de configurar o OAuth Client ID próprio do SOMACS. |
 
 **Não há ainda uma instância Supabase conectada nem um site publicado.** Sem as chaves Supabase, o app abre no modo local da Etapa 1. Nesse modo os dados ficam no `localStorage` daquele navegador e não sincronizam entre aparelhos. Com as duas chaves Supabase configuradas, a entrada passa à área autenticada da Etapa 2; os registros locais antigos não são carregados nessa área.
@@ -62,7 +64,7 @@ erDiagram
   AUTH_USERS ||--o{ PATIENT_ACCESS_GRANTS : acessa
 ```
 
-Essas seis tabelas estão na migração [`supabase/migrations/202612090001_etapa2_auth.sql`](supabase/migrations/202612090001_etapa2_auth.sql). Tabelas de consultas, planos sincronizados, agenda interna, evolução clínica, financeiro e assinaturas ainda **não** foram criadas.
+Essas seis tabelas estão na migração [`supabase/migrations/202612090001_etapa2_auth.sql`](supabase/migrations/202612090001_etapa2_auth.sql). A Etapa 3 acrescenta o prontuário em [`202612100001_etapa3_prontuario.sql`](supabase/migrations/202612100001_etapa3_prontuario.sql). Tabelas de planos sincronizados, agenda interna, financeiro e assinaturas ainda **não** foram criadas.
 
 ## Regras de negócio e acesso
 

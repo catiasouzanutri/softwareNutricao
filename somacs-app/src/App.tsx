@@ -1,47 +1,58 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { BookOpen, CalendarDays, ChartNoAxesCombined, FileText, Target, Utensils, Users, Wallet } from 'lucide-react'
+import { BookOpen, CalendarDays, CircleUser, FileText, Repeat2, Target, Wallet, X } from 'lucide-react'
+import './nutripulse.css'
 import './App.css'
 import './theme.css'
-import './nutripulse.css'
 import { HistoryPanel } from './components/HistoryPanel'
 import { GoogleCalendarPanel } from './components/GoogleCalendarPanel'
 import { NutriPulseShell, type NutriPulseArea, type NutriPulseSection } from './components/NutriPulseShell'
 import { PatientProgress } from './components/PatientProgress'
 import { PatientView } from './components/PatientView'
-import { PatientsPanel } from './components/PatientsPanel'
 import { PlanEditor } from './components/PlanEditor'
 import { PlanPrint } from './components/PlanPrint'
 import { ProgressHub } from './components/ProgressHub'
 import { FeaturePreview, PatientHome, ProfessionalDashboard } from './components/StageOneScreens'
+import { exampleDraft } from './macros'
+import { filesForBackup, restoreFiles } from './patients/fileStore'
+import { localActions, localFile } from './patients/localPatients'
+import { PatientsModule } from './patients/PatientsModule'
 import { makePlanPdf } from './planPdf'
-import { createDefaultData, emptyDraft, formatDate, latestVersions, loadData, makeBackup, makeId, parseBackup, STORAGE_KEY } from './storage'
-import type { AppData, AppMode, Patient, PlanDraft, PlanVersion } from './types'
+import { emptyDraft, formatDate, latestVersions, loadData, makeBackup, makeId, parseBackup, STORAGE_KEY } from './storage'
+import type { AppData, AppMode, PlanDraft, PlanVersion } from './types'
 
 const headings: Record<NutriPulseSection, { title: string; subtitle: string }> = {
-  today: { title: 'Visão geral', subtitle: 'Acompanhe sua rotina em um só lugar.' },
-  patients: { title: 'Pacientes', subtitle: 'Perfis locais já existentes do SOMACS, mantidos nesta etapa.' },
-  evaluations: { title: 'Avaliações', subtitle: 'Estrutura de navegação preparada para as próximas etapas.' },
-  diets: { title: 'Planos alimentares', subtitle: 'Continue usando os planos locais que já funcionam.' },
-  calendar: { title: 'Agenda', subtitle: 'Consulte e crie eventos na sua agenda Google.' },
-  finance: { title: 'Financeiro', subtitle: 'A área ficará disponível quando o módulo financeiro for desenvolvido.' },
-  reports: { title: 'Relatórios', subtitle: 'A estrutura visual dos relatórios está preparada.' },
-  settings: { title: 'Configurações', subtitle: 'Dados locais, backups e informações do ambiente.' },
-  home: { title: 'Olá, seja bem-vinda', subtitle: 'Um espaço para acompanhar o que seu profissional compartilhar.' },
-  diet: { title: 'Minha dieta', subtitle: 'Consulte o plano salvo neste navegador.' },
-  substitutions: { title: 'Substituições', subtitle: 'Alternativas liberadas pelo profissional aparecerão aqui.' },
-  diary: { title: 'Diário alimentar', subtitle: 'O registro alimentar será desenvolvido em outra etapa.' },
-  evolution: { title: 'Minha evolução', subtitle: 'Registros locais existentes do SOMACS.' },
-  goals: { title: 'Metas', subtitle: 'Metas compartilhadas serão mostradas nesta área.' },
-  appointments: { title: 'Consultas', subtitle: 'A agenda do paciente será conectada nas próximas etapas.' },
-  profile: { title: 'Perfil', subtitle: 'Dados da conta e preferências serão adicionados com autenticação.' },
+  today: { title: 'Hoje', subtitle: 'Continue de onde parou.' },
+  patients: { title: 'Pacientes', subtitle: 'Cadastro, prontuário e histórico de cada pessoa.' },
+  evaluations: { title: 'Avaliações', subtitle: 'Medidas, alimentação, treino e revisão quinzenal.' },
+  diets: { title: 'Dietas', subtitle: 'Monte o dia e acompanhe o prato se formar.' },
+  calendar: { title: 'Agenda', subtitle: 'Seus próximos 30 dias na Agenda Google.' },
+  finance: { title: 'Financeiro', subtitle: 'Recebimentos e despesas do consultório.' },
+  reports: { title: 'Relatórios', subtitle: 'Resumos dos seus atendimentos.' },
+  settings: { title: 'Configurações', subtitle: 'Backup e dados deste navegador.' },
+  home: { title: 'Início', subtitle: 'Seu plano e sua próxima refeição.' },
+  diet: { title: 'Minha dieta', subtitle: 'O plano mais recente, refeição por refeição.' },
+  substitutions: { title: 'Substituições', subtitle: 'Trocas liberadas pelo seu nutricionista.' },
+  diary: { title: 'Diário alimentar', subtitle: 'O que você comeu em cada dia.' },
+  evolution: { title: 'Minha evolução', subtitle: 'Peso, medidas, cargas e fotos.' },
+  goals: { title: 'Metas', subtitle: 'O que foi combinado na consulta.' },
+  appointments: { title: 'Consultas', subtitle: 'Seus horários marcados.' },
+  profile: { title: 'Perfil', subtitle: 'Seus dados e preferências.' },
 }
+
+const evaluationTabs: { id: 'progress' | 'training' | 'review'; label: string }[] = [
+  { id: 'progress', label: 'Medidas' },
+  { id: 'training', label: 'Treino' },
+  { id: 'review', label: 'Revisão' },
+]
 
 function App() {
   const [data, setData] = useState<AppData>(() => loadData())
   const [mode, setMode] = useState<AppMode>('nutrition')
   const [section, setSection] = useState<NutriPulseSection>('today')
   const [dietTab, setDietTab] = useState<'editor' | 'history'>('editor')
-  const [showExistingProgress, setShowExistingProgress] = useState(false)
+  const [evaluationTab, setEvaluationTab] = useState<'progress' | 'training' | 'review'>('progress')
+  const [patientFormRequest, setPatientFormRequest] = useState(0)
+  const [openPatientId, setOpenPatientId] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const [pdfFallback, setPdfFallback] = useState<{ url: string; name: string } | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
@@ -52,26 +63,34 @@ function App() {
 
   useEffect(() => () => { if (pdfFallback) URL.revokeObjectURL(pdfFallback.url) }, [pdfFallback])
 
-  const selectedPatient = data.patients.find((patient) => patient.id === data.selectedPatientId) ?? data.patients[0]
+  useEffect(() => {
+    if (!notice || pdfFallback) return
+    const timer = window.setTimeout(() => setNotice(''), 7000)
+    return () => window.clearTimeout(timer)
+  }, [notice, pdfFallback])
+
+  const activePatients = data.patients.filter((patient) => !patient.archivedAt)
+  const selectedPatient = activePatients.find((patient) => patient.id === data.selectedPatientId) ?? activePatients[0]
   const patientPlan = selectedPatient ? latestVersions(data.versions, selectedPatient.id)[0] : undefined
   const printablePlan: PlanDraft | PlanVersion | null = mode === 'patient' ? patientPlan ?? null : data.draft
   const printablePatient = data.patients.find((patient) => patient.id === printablePlan?.patientId)
   const area: NutriPulseArea = mode === 'patient' ? 'patient' : 'professional'
-  const heading = headings[section]
+  const heading = section === 'today' ? { ...headings.today, title: todayLabel() } : section === 'home' && selectedPatient ? { ...headings.home, title: `Olá, ${selectedPatient.name.toLocaleLowerCase('pt-BR') === 'eu mesma' ? 'que bom ver você' : selectedPatient.name}` } : headings[section]
 
   function changeDraft(draft: PlanDraft) { setData((current) => ({ ...current, draft })) }
 
   function navigateTo(next: NutriPulseSection) {
     setSection(next)
     setNotice('')
-    setShowExistingProgress(false)
+    setPatientFormRequest(0)
+    setOpenPatientId(null)
     if (next === 'diets') setDietTab('editor')
   }
 
   function changeArea(next: NutriPulseArea) {
     setMode(next === 'patient' ? 'patient' : 'nutrition')
     setSection(next === 'patient' ? 'home' : 'today')
-    setShowExistingProgress(false)
+    setPatientFormRequest(0)
     setNotice('')
   }
 
@@ -85,12 +104,13 @@ function App() {
     setNotice(`Versão ${number} salva em ${formatDate(version.savedAt)}.`)
   }
 
-  function savePatient(patient: Patient) {
-    setData((current) => ({ ...current, patients: current.patients.some((item) => item.id === patient.id) ? current.patients.map((item) => item.id === patient.id ? patient : item) : [...current.patients, patient] }))
-    setNotice('Paciente salvo neste aparelho.')
-  }
-
   function selectPatient(id: string) { setData((current) => ({ ...current, selectedPatientId: id })) }
+
+  function openPatient(id: string | null) {
+    setOpenPatientId(id)
+    setSection('patients')
+    if (id) selectPatient(id)
+  }
 
   function startPlan(patientId: string) {
     const hasDraft = data.draft.name.trim() || data.draft.meals.length > 0
@@ -102,7 +122,7 @@ function App() {
   function newPlan() {
     const hasDraft = data.draft.name.trim() || data.draft.meals.length > 0
     if (hasDraft && !window.confirm('Começar um novo plano? O rascunho atual será substituído.')) return
-    setData((current) => ({ ...current, draft: emptyDraft(selectedPatient?.id ?? createDefaultData().selectedPatientId) }))
+    setData((current) => ({ ...current, draft: emptyDraft(selectedPatient?.id ?? '') }))
     setDietTab('editor'); setSection('diets'); setNotice('')
   }
 
@@ -116,8 +136,10 @@ function App() {
     setNotice('Cópia criada. Edite o plano e salve para registrar uma nova versão.')
   }
 
-  function exportBackup() {
-    const file = new Blob([makeBackup(data)], { type: 'application/json' })
+  async function exportBackup() {
+    let files: Record<string, string> = {}
+    try { files = await filesForBackup(data.documents.map((item) => item.id)) } catch { if (!window.confirm('Não foi possível ler os documentos anexados. Exportar o backup sem eles?')) return }
+    const file = new Blob([makeBackup(data, files)], { type: 'application/json' })
     const url = URL.createObjectURL(file)
     const link = document.createElement('a')
     link.href = url; link.download = `somacs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click()
@@ -152,52 +174,65 @@ function App() {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    const imported = parseBackup(await file.text())
+    const text = await file.text()
+    const imported = parseBackup(text)
     if (!imported) { setNotice('Esse arquivo não parece ser um backup válido do SOMACS.'); return }
     if (!window.confirm('Importar este backup vai substituir os dados atuais do SOMACS neste aparelho. Continuar?')) return
-    setData(imported); setSection('patients'); setMode('nutrition'); setNotice('Backup importado neste aparelho.')
+    let filesRestored = true
+    try { await restoreFiles(text, imported.documents.map((item) => item.id)) } catch { filesRestored = false }
+    setOpenPatientId(null); setData(imported); setSection('patients'); setMode('nutrition'); setNotice(filesRestored ? 'Backup importado neste aparelho.' : 'Backup importado, mas alguns documentos anexados não couberam neste navegador.')
   }
 
-  function quickAction(action: 'patient' | 'diet') {
-    setMode('nutrition')
-    setSection(action === 'patient' ? 'patients' : 'diets')
-    setDietTab('editor')
-    setNotice(action === 'patient' ? 'Para cadastrar, use o botão “Novo paciente” nesta página.' : '')
+  function newPatient() {
+    navigateTo('patients')
+    setPatientFormRequest((current) => current + 1)
+  }
+
+  function loadExample() {
+    changeDraft(exampleDraft(selectedPatient?.id ?? ''))
+    setNotice('Plano de exemplo criado como rascunho.')
   }
 
   function renderProfessionalContent() {
     switch (section) {
-      case 'today': return <ProfessionalDashboard onNavigate={navigateTo} />
-      case 'patients': return <PatientsPanel patients={data.patients} selectedPatientId={data.selectedPatientId} onSelect={selectPatient} onSave={savePatient} onStartPlan={startPlan} />
-      case 'evaluations': return showExistingProgress
-        ? <ProgressHub screen="progress" data={data} patientId={selectedPatient?.id ?? ''} onData={setData} />
-        : <FeaturePreview title="Avaliações" description="Esta etapa prepara a navegação. O acompanhamento que já existia no SOMACS continua disponível no botão abaixo; novos módulos de avaliação ficam para a etapa própria." icon={ChartNoAxesCombined} area="professional" action="Abrir acompanhamento existente" onAction={() => setShowExistingProgress(true)} />
-      case 'diets': return <section className="existing-feature-wrap"><div className="section-tabs" role="tablist" aria-label="Planos alimentares"><button role="tab" aria-selected={dietTab === 'editor'} className={dietTab === 'editor' ? 'active' : ''} onClick={() => setDietTab('editor')}>Plano atual</button><button role="tab" aria-selected={dietTab === 'history'} className={dietTab === 'history' ? 'active' : ''} onClick={() => setDietTab('history')}>Versões salvas</button></div>{dietTab === 'editor' ? <PlanEditor patients={data.patients} draft={data.draft} notice={notice} onChange={changeDraft} onSave={saveVersion} onNewPlan={newPlan} onPrint={() => window.print()} onSharePdf={sharePlanPdf} /> : <HistoryPanel versions={data.versions} patients={data.patients} onDuplicate={duplicateVersion} />}</section>
-      case 'settings': return <SettingsPanel onExport={exportBackup} onImport={() => importRef.current?.click()} />
+      case 'patients': return <PatientsModule key={patientFormRequest} startWithForm={patientFormRequest > 0} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} onStartPlan={startPlan} />
+      case 'evaluations': return <div className="stack">
+        <div className="section-bar">
+          <Tabs label="Avaliações" items={evaluationTabs} value={evaluationTab} onChange={setEvaluationTab} />
+          <label>Paciente<select value={selectedPatient?.id ?? ''} onChange={(event) => selectPatient(event.target.value)}>{activePatients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name}</option>)}</select></label>
+        </div>
+        <ProgressHub key={selectedPatient?.id} screen={evaluationTab} data={data} patientId={selectedPatient?.id ?? ''} onData={setData} />
+      </div>
+      case 'diets': return <div className="stack">
+        <div className="section-bar"><Tabs label="Dietas" items={[{ id: 'editor', label: 'Plano atual' }, { id: 'history', label: 'Versões salvas' }]} value={dietTab} onChange={setDietTab} /></div>
+        {dietTab === 'editor' ? <PlanEditor patients={data.patients.filter((patient) => !patient.archivedAt || patient.id === data.draft.patientId)} draft={data.draft} onChange={changeDraft} onSave={saveVersion} onNewPlan={newPlan} onPrint={() => window.print()} onSharePdf={sharePlanPdf} /> : <HistoryPanel versions={data.versions} patients={data.patients} onDuplicate={duplicateVersion} />}
+      </div>
+      case 'settings': return <SettingsPanel onExport={() => void exportBackup()} onImport={() => importRef.current?.click()} />
       case 'calendar': return <GoogleCalendarPanel />
-      case 'finance': return <FeaturePreview title="Financeiro" description="A tela está no mapa do produto, mas cálculos e lançamentos financeiros não fazem parte desta etapa." icon={Wallet} area="professional" />
-      case 'reports': return <FeaturePreview title="Relatórios" description="A estrutura de navegação está preparada. Os relatórios serão ligados a dados reais nas etapas correspondentes." icon={FileText} area="professional" />
-      default: return <ProfessionalDashboard onNavigate={navigateTo} />
+      case 'finance': return <FeaturePreview description="Aqui você vai registrar recebimentos e despesas do consultório." icon={Wallet} action="Voltar para Hoje" onAction={() => navigateTo('today')} />
+      case 'reports': return <FeaturePreview description="Enquanto isso, a revisão quinzenal em Avaliações já resume os últimos 14 dias de um paciente." icon={FileText} action="Abrir revisão quinzenal" onAction={() => { navigateTo('evaluations'); setEvaluationTab('review') }} />
+      default: return <ProfessionalDashboard data={data} onNavigate={navigateTo} onOpenPatient={(id) => { navigateTo('patients'); openPatient(id) }} onNewPatient={newPatient} onUseExample={loadExample} />
     }
   }
 
   function renderPatientContent() {
+    const goHome = { action: 'Voltar ao início', onAction: () => navigateTo('home') }
+    const goDiet = { action: 'Abrir minha dieta', onAction: () => navigateTo('diet') }
     switch (section) {
-      case 'home': return <PatientHome onNavigate={navigateTo} />
-      case 'diet': return selectedPatient ? <PatientView patient={selectedPatient} versions={data.versions} onReturn={() => changeArea('professional')} onPrint={() => window.print()} isPortal /> : <FeaturePreview title="Minha dieta" description="Nenhum perfil local está disponível para exibir." icon={Utensils} area="patient" />
-      case 'evolution': return selectedPatient ? <PatientProgress data={data} patientId={selectedPatient.id} onData={setData} /> : <FeaturePreview title="Minha evolução" description="A evolução liberada pelo consultório aparecerá aqui." icon={ChartNoAxesCombined} area="patient" />
-      case 'substitutions': return <FeaturePreview title="Substituições" description="Esta área mostrará somente alternativas aprovadas e publicadas pelo profissional." icon={Utensils} area="patient" />
-      case 'diary': return <FeaturePreview title="Diário alimentar" description="O diário será construído em etapa própria. Esta prévia não registra alimentação." icon={BookOpen} area="patient" />
-      case 'goals': return <FeaturePreview title="Metas" description="Metas compartilhadas serão exibidas quando houver autenticação e vínculo com o consultório." icon={Target} area="patient" />
-      case 'appointments': return <FeaturePreview title="Consultas" description="A agenda ficará sincronizada quando o módulo de consultas for desenvolvido." icon={CalendarDays} area="patient" />
-      case 'profile': return <FeaturePreview title="Perfil" description="O perfil real será ligado à sua conta depois que a autenticação for implementada." icon={Users} area="patient" />
-      default: return <PatientHome onNavigate={navigateTo} />
+      case 'diet': return selectedPatient && <PatientView patient={selectedPatient} versions={data.versions} onPrint={() => window.print()} />
+      case 'evolution': return selectedPatient && <PatientProgress data={data} patientId={selectedPatient.id} onData={setData} />
+      case 'substitutions': return <FeaturePreview description="Por enquanto, as trocas aparecem junto de cada alimento em Minha dieta." icon={Repeat2} {...goDiet} />
+      case 'diary': return <FeaturePreview description="Aqui você vai registrar suas refeições do dia." icon={BookOpen} {...goHome} />
+      case 'goals': return <FeaturePreview description="As metas combinadas com seu nutricionista vão aparecer aqui." icon={Target} {...goHome} />
+      case 'appointments': return <FeaturePreview description="Suas consultas marcadas vão aparecer aqui." icon={CalendarDays} {...goHome} />
+      case 'profile': return <FeaturePreview description="Seus dados vão aparecer aqui quando houver conta de paciente." icon={CircleUser} {...goHome} />
+      default: return <PatientHome patient={selectedPatient} plan={patientPlan} onNavigate={navigateTo} />
     }
   }
 
   return <>
-    <NutriPulseShell area={area} section={section} title={heading.title} subtitle={heading.subtitle} onAreaChange={changeArea} onNavigate={navigateTo} onQuickAction={quickAction}>
-      {notice && <div className="global-notice" role="status"><span>{notice}{pdfFallback && <span className="pdf-fallback-actions"><a className="button button-secondary" href={pdfFallback.url} download={pdfFallback.name}>Baixar PDF</a></span>}</span><button aria-label="Fechar aviso" onClick={() => { setNotice(''); setPdfFallback(null) }}>×</button></div>}
+    <NutriPulseShell area={area} section={section} title={heading.title} subtitle={heading.subtitle} onAreaChange={changeArea} onNavigate={navigateTo}>
+      {notice && <div className="global-notice" role="status"><span>{notice}{pdfFallback && <span className="pdf-fallback-actions"><a className="button button-secondary" href={pdfFallback.url} download={pdfFallback.name}>Baixar PDF</a></span>}</span><button aria-label="Fechar aviso" onClick={() => { setNotice(''); setPdfFallback(null) }}><X size={18} /></button></div>}
       {area === 'professional' ? renderProfessionalContent() : renderPatientContent()}
     </NutriPulseShell>
     <input ref={importRef} className="visually-hidden" aria-label="Arquivo de backup JSON" type="file" accept="application/json,.json" onChange={importBackup} />
@@ -205,10 +240,19 @@ function App() {
   </>
 }
 
+function todayLabel() {
+  const label = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  return label.charAt(0).toLocaleUpperCase('pt-BR') + label.slice(1)
+}
+
+function Tabs<T extends string>({ label, items, value, onChange }: { label: string; items: { id: T; label: string }[]; value: T; onChange: (id: T) => void }) {
+  return <div className="section-tabs" role="group" aria-label={label}>{items.map((item) => <button key={item.id} aria-pressed={value === item.id} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>
+}
+
 function SettingsPanel({ onExport, onImport }: { onExport: () => void; onImport: () => void }) {
   return <div className="settings-layout">
-    <section className="panel settings-card"><div className="panel-heading"><div><p className="panel-kicker">DADOS NESTE NAVEGADOR</p><h3>Backup e restauração</h3></div></div><p>Os recursos atuais do SOMACS continuam salvos localmente. Exporte um arquivo JSON antes de trocar de aparelho ou navegador.</p><div className="settings-actions"><button className="button button-primary" onClick={onExport}>Exportar backup</button><button className="button button-secondary" onClick={onImport}>Importar JSON</button></div></section>
-    <section className="panel settings-card"><div className="panel-heading"><div><p className="panel-kicker">ETAPA 1</p><h3>Ambiente de demonstração</h3></div></div><p>A troca para a área do paciente serve para revisar o layout. Não é uma conta autenticada e não cria permissões ou sincronização.</p><span className="settings-status"><span /> Sem autenticação nesta etapa</span></section>
+    <section className="panel"><h2>Backup</h2><p>Pacientes, planos, registros e documentos ficam só neste navegador. Exporte um arquivo antes de trocar de aparelho ou limpar o navegador.</p><div className="actions"><button className="button button-primary" onClick={onExport}>Exportar backup</button><button className="button button-secondary" onClick={onImport}>Importar backup</button></div><p className="fine-print">Importar substitui tudo o que está salvo aqui.</p></section>
+    <section className="panel"><h2>Contas e acesso</h2><p>Este navegador está no modo local, sem login. A área do paciente é uma prévia: não cria conta, permissão nem sincronização.</p></section>
   </div>
 }
 

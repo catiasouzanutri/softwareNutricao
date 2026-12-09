@@ -1,3 +1,41 @@
-.auth-page,.auth-message{min-height:100vh;display:grid;place-items:center;padding:20px;background:#0d0e10;color:#f5f5f5}
-.auth-card,.account-card{width:min(100%,520px);padding:clamp(22px,6vw,38px);border:1px solid #303236;border-radius:18px;background:#191a1d;box-shadow:0 18px 55px #0008}
-.auth-brand{font-size:22px;font-weight:800;letter-spacing:-.04em}.auth-brand span{color:#ff7a1a}.auth-kicker{margin:24px 0 5px;color:#ff9b50;font-size:10px;font-weight:750;letter-spacing:.13em}.auth-card h1,.account-card h1,.auth-message h1{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.15}.auth-intro{margin:10px 0 20px;color:#b6b6bb;font-size:14px;line-height:1.6}.auth-form{display:grid;gap:13px}.auth-form label{display:grid;gap:6px;font-size:13px;font-weight:600}.auth-form input,.auth-form select{width:100%;min-height:45px;padding:10px 12px;border:1px solid #383a3f;border-radius:9px;background:#111214;color:#f5f5f5}.auth-primary,.auth-secondary{min-height:44px;padding:10px 15px;border:0;border-radius:9px;font-weight:700;cursor:pointer}.auth-primary{margin-top:3px;background:#ff7a1a;color:#17120e}.auth-primary:disabled{opacity:.6;cursor:wait}.auth-secondary{border:1px solid #383a3f;background:#222428;color:#f5f5f5}.auth-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px}.auth-links button{border:0;padding:3px 0;background:transparent;color:#ff9b50;text-decoration:underline;text-underline-offset:3px;font-size:12px;cursor:pointer}.auth-notice{padding:11px 12px;border:1px solid #815026;border-radius:8px;background:#302116;color:#ffd2ad;font-size:13px;line-height:1.5}.auth-footnote{margin:20px 0 0;color:#a1a2a7;font-size:11px;line-height:1.6}.auth-message{align-content:center;text-align:center}.auth-message p{max-width:520px;color:#b6b6bb;line-height:1.6}.account-page{min-height:100vh;padding:16px;background:#0d0e10;color:#f5f5f5}.account-header{display:flex;align-items:center;justify-content:space-between;width:min(100%,900px);margin:0 auto 18px}.account-card{margin:0 auto}.account-card .auth-kicker{margin-top:8px}.account-card h2{margin:22px 0 9px;font-size:18px}.account-card section>p,.invite-form>p{color:#b6b6bb;font-size:13px;line-height:1.55}.account-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.account-list li{display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid #303236;border-radius:8px;background:#141517}.account-list span{color:#b6b6bb;font-size:12px}.invite-form{margin-top:20px;padding-top:18px;border-top:1px solid #303236}.invite-form h2{margin:0}.account-empty{margin-top:18px;padding-top:4px}@media(max-width:420px){.auth-page{padding:12px}.auth-card{padding:22px 18px}.account-page{padding:12px}.account-list li{align-items:flex-start;flex-direction:column}}
+/* Entrada, cadastro e conta. */
+.auth-page { display: grid; min-height: 100vh; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); background: #fff; }
+.auth-side { position: relative; overflow: hidden; background: var(--maracuja); }
+.auth-side .brand-mark { position: absolute; top: 50%; right: 12%; width: min(52vw, 86vh); height: auto; transform: translateY(-50%); }
+.auth-card { width: min(100%, 520px); align-self: center; padding: 40px clamp(20px, 5vw, 64px); }
+.auth-brand { font: 900 24px/1 var(--display); }
+.auth-brand span { color: var(--goiaba); }
+.auth-card h1, .account-card h1, .auth-message h1 { margin-top: 28px; font-size: clamp(29px, 4vw, 38px); font-weight: 900; }
+.account-card h1 { margin-top: 0; overflow-wrap: anywhere; }
+.auth-intro { margin: 10px 0 24px; color: var(--muted); }
+.auth-form { display: grid; gap: 16px; }
+.auth-primary, .auth-secondary { min-height: 46px; padding: 8px 20px; border: 1.5px solid transparent; border-radius: 6px; font-weight: 600; }
+.auth-primary { background: var(--goiaba); color: #fff; }
+.auth-primary:hover:not(:disabled) { background: var(--goiaba-escuro); }
+.auth-primary:disabled { opacity: .55; cursor: wait; }
+.auth-secondary { border-color: var(--jabuticaba); background: #fff; }
+.auth-secondary:hover { background: var(--maracuja-claro); }
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 18px; }
+.auth-links button { min-height: 36px; color: var(--goiaba-escuro); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.auth-notice { margin: 16px 0; padding: 12px 16px; border-radius: 6px; background: var(--maracuja-claro); }
+.auth-footnote { margin-top: 24px; color: var(--muted); font-size: 14px; }
+.auth-message { display: grid; min-height: 100vh; place-content: center; gap: 12px; padding: 24px; }
+.auth-message p { max-width: 60ch; }
+.account-page { min-height: 100vh; padding: 0 16px 40px; }
+.account-header { display: flex; align-items: center; justify-content: space-between; margin: 0 -16px 32px; padding: 14px clamp(16px, 4vw, 48px); background: var(--jabuticaba); color: #fff; }
+.account-header .auth-brand span { color: var(--maracuja); }
+.account-header .auth-secondary { color: var(--jabuticaba); }
+.account-card { width: min(100%, 680px); margin: 0 auto; padding: clamp(20px, 5vw, 40px); border-radius: 10px; background: #fff; }
+.account-card h2 { margin: 26px 0 10px; font-size: 22px; }
+.account-list { margin: 0; padding: 0; list-style: none; }
+.account-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.account-list span { color: var(--muted); }
+.invite-form { margin-top: 26px; padding-top: 24px; border-top: 2px solid var(--jabuticaba); }
+.invite-form h2 { margin: 0; }
+.account-empty .auth-secondary { margin-top: 14px; }
+@media (max-width: 860px) {
+  .auth-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: 130px 1fr; }
+  .auth-side .brand-mark { top: auto; right: 20px; bottom: -90px; width: 210px; transform: none; }
+  .auth-card { width: 100%; align-self: start; padding-top: 28px; }
+}
+.clinic-workspace { width: min(100%, 1120px); margin: 0 auto; }
