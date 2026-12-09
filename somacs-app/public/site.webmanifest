@@ -1,11 +1,11 @@
 {
-  "name": "SOMACS — Planos alimentares",
-  "short_name": "SOMACS",
-  "description": "Seu espaço pessoal de saúde, nutrição e desempenho.",
+  "name": "NutriPulse — gestão nutricional",
+  "short_name": "NutriPulse",
+  "description": "Gestão nutricional com áreas para profissional e paciente.",
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f5f1",
-  "theme_color": "#f7f5f1",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F766E",
+  "icons": [{ "src": "/nutripulse-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

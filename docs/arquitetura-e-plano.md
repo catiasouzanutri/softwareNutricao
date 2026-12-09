@@ -1,6 +1,8 @@
 # NutriPulse — arquitetura e plano (Etapa 0)
 
-**Estado:** proposta para revisão. **A Etapa 1 ainda não começou.**
+**Estado:** proposta técnica da Etapa 0, complementada após a conclusão da Etapa 1 visual. Consulte [`etapa-1.md`](etapa-1.md) para o registro do que foi feito.
+
+**Sequência de trabalho:** a execução segue as 12 etapas do documento de requisitos fornecido pela usuária. A Etapa 1 desse documento trata de identidade visual e navegação. O plano abaixo foi escrito antes de essa sequência estar definida; portanto, as próximas atividades técnicas listadas são dependências propostas, não uma renumeração oficial das etapas. Nenhuma integração Supabase foi iniciada.
 
 **Objetivo:** evoluir o SOMACS para uma plataforma SaaS de gestão nutricional. NutriPulse é o nome de trabalho; a marca deve ficar configurável para que SOMACS possa ser mantido. A aplicação atual foi preservada como ponto de partida.
 
@@ -28,7 +30,7 @@ flowchart TD
 
 ### Estado do código existente
 
-Hoje `somacs-app/src/App.tsx` concentra navegação e estado local; `storage.ts` usa `localStorage`; já existem componentes de pacientes, planos alimentares, histórico, evolução e treino. A Etapa 1 deve adicionar a fundação por camadas e migrar uma função por vez. Não apagar nem substituir a versão que funciona antes de validar a nova e preservar a importação/exportação JSON para a transição.
+Hoje `somacs-app/src/App.tsx` integra navegação e estado local; `storage.ts` usa `localStorage`; já existem componentes de pacientes, planos alimentares, histórico, evolução e treino. A Etapa 1 acrescentou a identidade visual e os ambientes demonstrativos, mantendo as funções existentes. A futura integração por camadas deve migrar uma função por vez, preservando importação e exportação JSON durante a transição.
 
 ## 2. Estrutura de pastas proposta
 
@@ -143,19 +145,16 @@ Dados referentes à saúde são dados pessoais sensíveis; o sistema deve coleta
 - Exportar apenas dados do titular e proteger o arquivo; anonimização/exclusão deve considerar dependências, trilha de auditoria e deveres legais de retenção antes de apagar.
 - Plano de resposta a incidentes, contato de privacidade e avaliação de impacto entram antes do piloto com dados reais.
 
-## 8. Plano de desenvolvimento
+## 8. Dependências técnicas propostas para as próximas etapas
 
-1. **Etapa 0 — arquitetura (agora):** este documento, estrutura proposta, modelo inicial e decisões. Preservar o SOMACS e publicar documentação/código existente. Aguardar autorização para Etapa 1.
-2. **Etapa 1 — base segura:** preparar projeto Supabase separado para desenvolvimento, variáveis `.env.example`, cliente frontend, migrações iniciais, índices, RLS e verificação de isolamento com contas/tenants fictícios. Ainda sem registros clínicos reais.
-3. **Etapa 2 — identidade e vínculos:** login, recuperação, sessão, cadastro da clínica, membros e convite/aceite do paciente; guards de rotas e políticas correspondentes.
-4. **Etapa 3 — pacientes e consultas:** ficha mínima, consentimentos/transparência, timeline e exportação de dados; publicação explícita do que o paciente enxerga.
-5. **Etapa 4 — agenda e pacotes:** calendário, estados, saldo por ledger e operação transacional idempotente para marcar consulta realizada/falta.
-6. **Etapa 5 — financeiro:** entradas, saídas, taxas, custo por hora, ticket mínimo, lucro líquido e ponto de equilíbrio, com fórmulas documentadas.
-7. **Etapa 6 — portal paciente e PWA:** área do paciente com dados publicados, manifest, instalação, acessibilidade e estratégia offline limitada e segura.
-8. **Etapa 7 — privacidade e operação:** auditoria, exportação/anônimização/exclusão, retenção, backups, restauração, controles de sessão e revisão de segurança/LGPD.
-9. **Etapa 8 — comercialização:** plano e assinatura, integração de cobrança via webhook idempotente, limites/entitlements e suporte operacional. Só após validar segurança e piloto.
+1. Preparar Supabase isolado para desenvolvimento, `.env.example`, cliente, migrações, índices e RLS; verificar isolamento com dados fictícios.
+2. Implementar autenticação, cadastro da clínica, membros, convite e vínculo do paciente, com controles de rota e políticas.
+3. Migrar pacientes e consultas por partes, com transparência, consentimento e publicação explícita do conteúdo do paciente.
+4. Desenvolver agenda e pacotes com transações idempotentes.
+5. Desenvolver módulos de negócio, privacidade e operação seguindo os requisitos e critérios de aceite de cada etapa aprovada.
+6. Planejar comercialização e cobrança apenas após validar segurança e piloto.
 
-Cada etapa deve terminar com critérios de aceite, revisão de RLS e teste em celular antes da etapa seguinte. Usar dados fictícios até a aprovação da segurança e dos textos de privacidade.
+Cada etapa funcional deve terminar com critérios de aceite, revisão de RLS e teste em celular antes da seguinte. Usar dados fictícios até a aprovação da segurança e dos textos de privacidade.
 
 ## Decisões técnicas registradas
 

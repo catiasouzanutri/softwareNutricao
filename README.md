@@ -4,7 +4,7 @@ Este repositório preserva o aplicativo SOMACS já existente e documenta a propo
 
 ## Situação atual
 
-A aplicação que já existe está em `somacs-app/`. Ela usa React, TypeScript e Vite, guarda os dados no `localStorage` do navegador e contém planos alimentares, pacientes, histórico, evolução e registros de treino. **A Etapa 0 não alterou essas funcionalidades.** Ainda não há autenticação nem conexão com Supabase.
+A aplicação está em `somacs-app/`. Ela usa React, TypeScript e Vite, guarda os dados existentes no `localStorage` do navegador e contém planos alimentares, pacientes, histórico, evolução e registros de treino. A Etapa 1 acrescenta a identidade visual NutriPulse e a navegação demonstrativa por perfil sem remover esses recursos. Ainda não há autenticação nem conexão com Supabase.
 
 ## Direção proposta
 
@@ -26,5 +26,6 @@ O Vite mostra o endereço local para abrir no navegador. Os dados desta versão 
 
 ## Etapas
 
-- **Etapa 0 — arquitetura e planejamento:** documentada; aguarda autorização para começar a Etapa 1.
-- **Etapa 1 em diante:** ainda não iniciadas.
+- **Etapa 0 — arquitetura e planejamento:** documentada em [`docs/arquitetura-e-plano.md`](docs/arquitetura-e-plano.md).
+- **Etapa 1 — identidade visual e navegação:** implementada como interface demonstrativa. Detalhes e limites em [`docs/etapa-1.md`](docs/etapa-1.md).
+- **Etapa 2 em diante:** não iniciadas; exigem nova autorização.
