@@ -63,6 +63,8 @@ A estrutura é uma direção, não uma ordem para mover todos os arquivos agora.
 
 ## 3. Modelo inicial do banco
 
+Este modelo é a **arquitetura-alvo**. A primeira migração implementada criou apenas `profiles`, `clinics`, `clinic_members`, `clinic_patients`, `patient_invitations` e `patient_access_grants`; consultas, planos publicados, agenda, evolução clínica e financeiro ainda não estão no banco. Veja o inventário de tabelas atual no README.
+
 Todas as tabelas do schema exposto terão RLS habilitada. Registros de clínica levam `clinic_id`; ações também guardam `created_by`/ator para auditoria. `profiles.id` referencia `auth.users.id`. Índices devem cobrir as colunas usadas por políticas e filtros, por exemplo `(clinic_id, patient_id)`, `clinic_id`, `patient_user_id` e datas.
 
 | Tabela | Uso e campos principais |
@@ -145,14 +147,13 @@ Dados referentes à saúde são dados pessoais sensíveis; o sistema deve coleta
 - Exportar apenas dados do titular e proteger o arquivo; anonimização/exclusão deve considerar dependências, trilha de auditoria e deveres legais de retenção antes de apagar.
 - Plano de resposta a incidentes, contato de privacidade e avaliação de impacto entram antes do piloto com dados reais.
 
-## 8. Dependências técnicas propostas para as próximas etapas
+## 8. Próximas tarefas após a implementação inicial da Etapa 2
 
-1. Preparar Supabase isolado para desenvolvimento, `.env.example`, cliente, migrações, índices e RLS; verificar isolamento com dados fictícios.
-2. Implementar autenticação, cadastro da clínica, membros, convite e vínculo do paciente, com controles de rota e políticas.
-3. Migrar pacientes e consultas por partes, com transparência, consentimento e publicação explícita do conteúdo do paciente.
-4. Desenvolver agenda e pacotes com transações idempotentes.
-5. Desenvolver módulos de negócio, privacidade e operação seguindo os requisitos e critérios de aceite de cada etapa aprovada.
-6. Planejar comercialização e cobrança apenas após validar segurança e piloto.
+1. Conectar um projeto Supabase, configurar e-mail e URLs, aplicar a migração e publicar a Edge Function de convite; executar os testes RLS com dados fictícios.
+2. Validar cadastro, confirmação, recuperação de senha, convite, expiração e isolamento com duas clínicas e mais de uma conta.
+3. Migrar pacientes e consultas aos poucos, com transparência, revisão de privacidade e publicação explícita do conteúdo que o paciente pode ver.
+4. Desenvolver planos, evolução, agenda interna e demais módulos em etapas; definir transações idempotentes para operações que alteram saldos ou sessões.
+5. Planejar operação, segurança, resposta a incidentes e eventual comercialização apenas depois de validar um piloto.
 
 Cada etapa funcional deve terminar com critérios de aceite, revisão de RLS e teste em celular antes da seguinte. Usar dados fictícios até a aprovação da segurança e dos textos de privacidade.
 

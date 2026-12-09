@@ -17,7 +17,7 @@
 ## Configuração necessária para ativar
 
 1. Crie um projeto Supabase e confirme que as opções de autenticação por e-mail estão habilitadas. Configure confirmação de e-mail e recuperação de senha.
-2. No Auth → URL Configuration, adicione como permitidos o endereço local `http://localhost:5173/**` e o endereço HTTPS futuro do app. O link do convite e os links de confirmação precisam apontar para esses endereços.
+2. No Auth → URL Configuration, adicione como permitidos o endereço local `http://localhost:5175/**` e o endereço HTTPS futuro do app. O link do convite e os links de confirmação precisam apontar para esses endereços.
 3. Copie `somacs-app/.env.example` para `somacs-app/.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com URL e chave pública/anon do projeto. Não coloque a chave `service_role` nesse arquivo.
 4. Instale a Supabase CLI e aplique a migração: `supabase link --project-ref SEU_REF` e depois `supabase db push` a partir da pasta do repositório.
 5. Defina os segredos de Edge Function no projeto: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_REDIRECT_URL` e `APP_ALLOWED_ORIGINS`. Os domínios da lista de origens devem corresponder exatamente ao endereço servido. A chave `service_role` fica somente nos secrets do Supabase.
