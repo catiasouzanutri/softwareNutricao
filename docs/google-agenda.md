@@ -4,7 +4,7 @@ O SOMACS pode ler os próximos 30 dias e criar eventos no calendário principal 
 
 ## Configurar uma vez no Google Cloud
 
-1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e crie ou escolha um projeto.
+1. Acesse [Credenciais no Google Cloud Console](https://console.cloud.google.com/apis/credentials) na conta que usará no SOMACS e crie ou escolha um projeto.
 2. Ative a **Google Calendar API** no projeto.
 3. Em **Google Auth Platform**, configure o nome do app e a tela de consentimento. Para uso pessoal durante testes, mantenha o app em teste e adicione a sua conta Google como usuária de teste.
 4. Em **Clients**, crie uma credencial OAuth do tipo **Web application**.
@@ -34,6 +34,7 @@ O `.env.local` é ignorado pelo Git. O Client ID identifica a aplicação e é p
 - O token de acesso fica apenas na memória da página, não em `localStorage`. Depois de recarregar, conecte novamente. O token é renovado por ação da usuária porque o app não tem servidor para guardar credenciais de longa duração.
 - Desconectar limpa o token da memória do SOMACS. Para revogar a permissão no Google, remova o acesso do SOMACS nas configurações da Conta Google.
 - No teste local, use `localhost` no computador. O endereço IP da rede usado para prévia no celular não é um domínio OAuth válido; para autorizar no celular será necessário um endereço HTTPS configurado no Google Cloud.
+- A autorização Google feita para o ChatGPT é independente. O SOMACS não recebe nem reutiliza o token dessa conexão; ele usa o Client ID OAuth do próprio app.
 
 ## Verificar
 

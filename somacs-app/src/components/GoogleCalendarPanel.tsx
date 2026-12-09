@@ -154,7 +154,7 @@ export function GoogleCalendarPanel() {
 
     {!isGoogleCalendarConfigured ? <section className="panel google-calendar-setup" role="status">
       <div className="google-calendar-setup-icon"><AlertCircle size={19} /></div>
-      <div><h3>Falta configurar o acesso do Google</h3><p>Crie um ID do cliente OAuth para Web no Google Cloud e salve-o em <code>somacs-app/.env.local</code> como <code>VITE_GOOGLE_CLIENT_ID=seu-id</code>. O passo a passo está em <code>docs/google-agenda.md</code>.</p><p>O acesso solicitado é para ler e criar eventos. O token fica apenas na memória durante esta sessão.</p></div>
+      <div><h3>Falta configurar o acesso do Google no SOMACS</h3><p>Mesmo que você já tenha conectado o Google Agenda ao ChatGPT, o site SOMACS precisa de um Client ID próprio. Crie um OAuth Client para Web no <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer">Google Cloud Console</a>. Depois, salve o ID em <code>somacs-app/.env.local</code> como <code>VITE_GOOGLE_CLIENT_ID=seu-id</code>. O guia completo está no arquivo <code>docs/google-agenda.md</code>.</p><p>O SOMACS pede acesso para ler e criar eventos na agenda principal. O token fica apenas na memória durante esta sessão.</p></div>
     </section> : <>
       <div className="google-calendar-toolbar">
         {!connected ? <button className="button button-primary" type="button" onClick={connectAndLoad} disabled={loading}>{loading ? <LoaderCircle size={16} className="spin" /> : <CalendarDays size={16} />}Conectar Google Agenda</button> : <>

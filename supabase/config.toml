@@ -1,0 +1,2 @@
+[functions.create-patient-invite]
+verify_jwt = true

@@ -1,8 +1,8 @@
 # NutriPulse — arquitetura e plano (Etapa 0)
 
-**Estado:** proposta técnica da Etapa 0, complementada após a conclusão da Etapa 1 visual. Consulte [`etapa-1.md`](etapa-1.md) para o registro do que foi feito.
+**Estado:** proposta técnica da Etapa 0, complementada pelas Etapas 1 e 2. Consulte [`etapa-1.md`](etapa-1.md) e [`etapa-2.md`](etapa-2.md) para o registro do que foi feito.
 
-**Sequência de trabalho:** a execução segue as 12 etapas do documento de requisitos fornecido pela usuária. A Etapa 1 desse documento trata de identidade visual e navegação. O plano abaixo foi escrito antes de essa sequência estar definida; portanto, as próximas atividades técnicas listadas são dependências propostas, não uma renumeração oficial das etapas. Nenhuma integração Supabase foi iniciada.
+**Sequência de trabalho:** a execução segue as 12 etapas do documento de requisitos fornecido pela usuária. A Etapa 1 trata de identidade visual e navegação; a Etapa 2 adiciona a primeira fatia de autenticação e isolamento. O plano abaixo foi escrito antes dessa sequência estar definida; portanto, as atividades técnicas são dependências propostas, não uma renumeração oficial das etapas.
 
 **Objetivo:** evoluir o SOMACS para uma plataforma SaaS de gestão nutricional. NutriPulse é o nome de trabalho; a marca deve ficar configurável para que SOMACS possa ser mantido. A aplicação atual foi preservada como ponto de partida.
 
@@ -30,7 +30,7 @@ flowchart TD
 
 ### Estado do código existente
 
-Hoje `somacs-app/src/App.tsx` integra navegação e estado local; `storage.ts` usa `localStorage`; já existem componentes de pacientes, planos alimentares, histórico, evolução e treino. A Etapa 1 acrescentou a identidade visual e os ambientes demonstrativos, mantendo as funções existentes. A futura integração por camadas deve migrar uma função por vez, preservando importação e exportação JSON durante a transição.
+`somacs-app/src/App.tsx` integra navegação e estado local; `storage.ts` usa `localStorage`; já existem componentes de pacientes, planos alimentares, histórico, evolução e treino. As Etapas 1 e 2 preservam esse modo local. Com Supabase configurado, o ponto de entrada mostra a nova área autenticada; os dados locais legados não são carregados nessa área. A futura migração deve levar uma função por vez ao banco, preservando o modo local e sua exportação JSON durante a transição.
 
 ## 2. Estrutura de pastas proposta
 
