@@ -4,7 +4,6 @@ import {
   BookOpen,
   CalendarDays,
   ChartNoAxesCombined,
-  ClipboardCheck,
   FileText,
   Home,
   LayoutDashboard,
@@ -35,8 +34,6 @@ interface NavigationItem {
 const professionalItems: NavigationItem[] = [
   { id: 'today', label: 'Hoje', icon: LayoutDashboard },
   { id: 'patients', label: 'Pacientes', icon: Users },
-  { id: 'diets', label: 'Dietas', icon: Utensils },
-  { id: 'evaluations', label: 'Avaliações', icon: ClipboardCheck },
   { id: 'calendar', label: 'Agenda', icon: CalendarDays },
   { id: 'settings', label: 'Configurações', icon: Settings },
   { id: 'finance', label: 'Financeiro', icon: Wallet, soon: true },
@@ -76,7 +73,7 @@ export function BrandMark() {
 export function NutriPulseShell({ area, section, title, subtitle, headerTools, children, onAreaChange, onNavigate }: Props) {
   const [moreOpen, setMoreOpen] = useState(false)
   const items = area === 'professional' ? professionalItems : patientItems
-  const mobilePrimary = area === 'professional' ? ['today', 'patients', 'diets', 'evaluations'] : ['home', 'diet', 'evolution']
+  const mobilePrimary = area === 'professional' ? ['today', 'patients', 'calendar', 'settings'] : ['home', 'diet', 'evolution']
   const mobileItems = items.filter((item) => mobilePrimary.includes(item.id))
   const remainingItems = items.filter((item) => !mobilePrimary.includes(item.id))
 

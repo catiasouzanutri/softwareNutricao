@@ -24,7 +24,7 @@ export function patientHtml(file: PatientFile) {
   const body = [
     ...fieldGroups.map((group) => list(group.label, patientFields.filter((field) => field.group === group.id).map((field) => [field.label, fieldValue(patient, field)]))),
     list('Consultas', file.consultations.map((item) => [`${dayLabel(item.date)}, ${item.kind}`, [item.notes, item.conduct && `Conduta: ${item.conduct}`].filter(Boolean).join('\n')])),
-    list('Avaliações antropométricas', file.measurements.map((item) => [dayLabel(item.date), [measureText(item), item.notes].filter(Boolean).join('\n')])),
+    list('Avaliações antropométricas', file.measurements.map((item) => [dayLabel(item.date), [measureText(item), item.assessment && `Profissional: ${item.assessment.professional}`, item.assessment?.composition && `Protocolo: ${item.assessment.composition.protocolName}`, item.assessment?.equipment && `Equipamento: ${item.assessment.equipment}`, item.notes].filter(Boolean).join('\n')])),
     list('Planos alimentares', (file.plans ?? []).map((plan) => [`${plan.name}, versão ${plan.versionNumber}, ${dayLabel(plan.savedAt)}`, plan.meals.map((meal) => `${meal.time} ${meal.name}: ${meal.foods.map((food) => `${food.name} ${food.quantity} ${food.unit}`.trim()).join('; ')}`).join('\n')])),
     list('Metas', file.goals.map((goal) => [goal.title, [goal.status === 'open' ? 'Em andamento' : `${goal.status === 'done' ? 'Alcançada' : 'Encerrada'} em ${dayLabel(goal.closedOn)}`, goal.details].filter(Boolean).join('\n')])),
     list('Diário alimentar', file.diary.map((item) => [`${dayLabel(item.date)} ${item.time} ${item.meal}`.trim(), [item.description, item.notes].filter(Boolean).join('\n')])),

@@ -3,7 +3,7 @@ import { DISCLAIMER, formatDate, formatNumber, totalsForFoods } from './storage'
 
 type PdfPage = { canvas: HTMLCanvasElement; jpeg: Uint8Array }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const words = text.split(/\s+/)
   const lines: string[] = []
   let line = ''
@@ -16,7 +16,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   return lines
 }
 
-function canvasJpeg(canvas: HTMLCanvasElement) {
+export function canvasJpeg(canvas: HTMLCanvasElement) {
   const encoded = canvas.toDataURL('image/jpeg', .86).split(',')[1]
   const binary = atob(encoded)
   const bytes = new Uint8Array(binary.length)
@@ -32,7 +32,7 @@ function joinBytes(parts: Uint8Array[]) {
   return result
 }
 
-function createPdf(images: Uint8Array[], width: number, height: number) {
+export function createPdf(images: Uint8Array[], width: number, height: number) {
   const objects: Uint8Array[] = []
   objects[1] = ascii('<< /Type /Catalog /Pages 2 0 R >>')
   const pageIds = images.map((_, index) => 3 + index * 3)

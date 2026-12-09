@@ -112,11 +112,22 @@ function App() {
     if (id) selectPatient(id)
   }
 
+  /** Começa um plano para a pessoa sem sair da ficha dela. */
   function startPlan(patientId: string) {
     const hasDraft = data.draft.name.trim() || data.draft.meals.length > 0
-    if (hasDraft && data.draft.patientId !== patientId && !window.confirm('Descartar o rascunho atual e começar outro plano?')) return
-    setData((current) => ({ ...current, selectedPatientId: patientId, draft: current.draft.patientId === patientId && hasDraft ? current.draft : emptyDraft(patientId) }))
-    setDietTab('editor'); setSection('diets'); setMode('nutrition'); setNotice('')
+    if (hasDraft && !window.confirm(data.draft.patientId === patientId ? 'Começar um novo plano? O rascunho atual será substituído.' : 'Descartar o rascunho de outro paciente e começar este plano?')) return
+    setData((current) => ({ ...current, selectedPatientId: patientId, draft: emptyDraft(patientId) }))
+    setNotice('')
+  }
+
+  function renderPatientDiet(patientId: string) {
+    const versions = latestVersions(data.versions, patientId)
+    const editing = data.draft.patientId === patientId
+    return <section className="stack">
+      <div className="file-section-heading"><h3>Dietas</h3>{!editing && <button className="button button-primary" onClick={() => startPlan(patientId)}>Montar plano</button>}</div>
+      {editing && <PlanEditor patients={data.patients.filter((patient) => patient.id === patientId)} draft={data.draft} onChange={changeDraft} onSave={saveVersion} onNewPlan={() => startPlan(patientId)} onPrint={() => window.print()} onSharePdf={sharePlanPdf} />}
+      {versions.length > 0 ? <><h3>Versões salvas</h3><HistoryPanel versions={versions} patients={data.patients} onDuplicate={(version) => duplicateVersion(version, true)} /></> : !editing && <div className="empty-panel"><p>Nenhum plano salvo para esta pessoa.</p></div>}
+    </section>
   }
 
   function newPlan() {
@@ -126,13 +137,13 @@ function App() {
     setDietTab('editor'); setSection('diets'); setNotice('')
   }
 
-  function duplicateVersion(version: PlanVersion) {
+  function duplicateVersion(version: PlanVersion, stay = false) {
     const duplicate: PlanDraft = {
       seriesId: makeId(), patientId: version.patientId, name: `${version.name} (cópia)`, proteinTarget: version.proteinTarget,
       observations: version.observations, meals: version.meals.map((meal) => ({ ...meal, id: makeId(), foods: meal.foods.map((food) => ({ ...food, id: makeId() })) })),
     }
     setData((current) => ({ ...current, selectedPatientId: version.patientId, draft: duplicate }))
-    setDietTab('editor'); setSection('diets'); setMode('nutrition')
+    if (!stay) { setDietTab('editor'); setSection('diets'); setMode('nutrition') }
     setNotice('Cópia criada. Edite o plano e salve para registrar uma nova versão.')
   }
 
@@ -195,7 +206,7 @@ function App() {
 
   function renderProfessionalContent() {
     switch (section) {
-      case 'patients': return <PatientsModule key={patientFormRequest} startWithForm={patientFormRequest > 0} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} onStartPlan={startPlan} />
+      case 'patients': return <PatientsModule key={patientFormRequest} startWithForm={patientFormRequest > 0} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} />
       case 'evaluations': return <div className="stack">
         <div className="section-bar">
           <Tabs label="Avaliações" items={evaluationTabs} value={evaluationTab} onChange={setEvaluationTab} />
@@ -205,13 +216,13 @@ function App() {
       </div>
       case 'diets': return <div className="stack">
         <div className="section-bar"><Tabs label="Dietas" items={[{ id: 'editor', label: 'Plano atual' }, { id: 'history', label: 'Versões salvas' }]} value={dietTab} onChange={setDietTab} /></div>
-        {dietTab === 'editor' ? <PlanEditor patients={data.patients.filter((patient) => !patient.archivedAt || patient.id === data.draft.patientId)} draft={data.draft} onChange={changeDraft} onSave={saveVersion} onNewPlan={newPlan} onPrint={() => window.print()} onSharePdf={sharePlanPdf} /> : <HistoryPanel versions={data.versions} patients={data.patients} onDuplicate={duplicateVersion} />}
+        {dietTab === 'editor' ? <PlanEditor patients={data.patients.filter((patient) => !patient.archivedAt || patient.id === data.draft.patientId)} draft={data.draft} onChange={changeDraft} onSave={saveVersion} onNewPlan={newPlan} onPrint={() => window.print()} onSharePdf={sharePlanPdf} /> : <HistoryPanel versions={data.versions} patients={data.patients} onDuplicate={(version) => duplicateVersion(version)} />}
       </div>
       case 'settings': return <SettingsPanel onExport={() => void exportBackup()} onImport={() => importRef.current?.click()} />
       case 'calendar': return <GoogleCalendarPanel />
       case 'finance': return <FeaturePreview description="Aqui você vai registrar recebimentos e despesas do consultório." icon={Wallet} action="Voltar para Hoje" onAction={() => navigateTo('today')} />
-      case 'reports': return <FeaturePreview description="Enquanto isso, a revisão quinzenal em Avaliações já resume os últimos 14 dias de um paciente." icon={FileText} action="Abrir revisão quinzenal" onAction={() => { navigateTo('evaluations'); setEvaluationTab('review') }} />
-      default: return <ProfessionalDashboard data={data} onNavigate={navigateTo} onOpenPatient={(id) => { navigateTo('patients'); openPatient(id) }} onNewPatient={newPatient} onUseExample={loadExample} />
+      case 'reports': return <FeaturePreview description="Enquanto isso, a revisão quinzenal já resume os últimos 14 dias de um paciente." icon={FileText} action="Abrir revisão quinzenal" onAction={() => { navigateTo('evaluations'); setEvaluationTab('review') }} />
+      default: return <ProfessionalDashboard data={data} onNavigate={(next) => { if (next !== 'diets') { navigateTo(next); return } const id = data.draft.patientId || selectedPatient?.id; navigateTo('patients'); if (id) openPatient(id) }} onOpenPatient={(id) => { navigateTo('patients'); openPatient(id) }} onNewPatient={newPatient} onUseExample={loadExample} />
     }
   }
 

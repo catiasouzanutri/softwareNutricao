@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import { Avatar } from '../components/StageOneScreens'
 import type { Patient } from '../types'
@@ -16,10 +16,10 @@ interface Props {
   onNotice: (message: string) => void
   /** Recarrega lista e ficha quando os dados vivem no servidor. */
   onChanged?: () => Promise<void>
-  onStartPlan?: (patientId: string) => void
+  renderDiet?: (patientId: string) => ReactNode
 }
 
-export function PatientsModule({ patients, file, actions, startWithForm = false, onOpen, onNotice, onChanged, onStartPlan }: Props) {
+export function PatientsModule({ patients, file, actions, startWithForm = false, onOpen, onNotice, onChanged, renderDiet }: Props) {
   const [form, setForm] = useState<'new' | 'edit' | null>(startWithForm ? 'new' : null)
   const [query, setQuery] = useState('')
   const [showArchived, setShowArchived] = useState(false)
@@ -34,7 +34,7 @@ export function PatientsModule({ patients, file, actions, startWithForm = false,
   }
 
   if (form === 'new' || (form === 'edit' && file)) return <PatientForm key={form} patient={form === 'edit' ? file!.patient : undefined} onSave={save} onCancel={() => setForm(null)} />
-  if (file) return <PatientFileView key={file.patient.id} file={file} actions={actions} onBack={() => onOpen(null)} onEdit={() => setForm('edit')} onNotice={onNotice} onChanged={onChanged} onStartPlan={onStartPlan} />
+  if (file) return <PatientFileView key={file.patient.id} file={file} actions={actions} onBack={() => onOpen(null)} onEdit={() => setForm('edit')} onNotice={onNotice} onChanged={onChanged} renderDiet={renderDiet} />
 
   const archivedCount = patients.filter((patient) => patient.archivedAt).length
   const visible = patients.filter((patient) => Boolean(patient.archivedAt) === showArchived && matchesSearch(patient, query)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))

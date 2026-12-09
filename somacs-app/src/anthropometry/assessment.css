@@ -1,0 +1,39 @@
+/* Avaliação antropométrica: formulário, evolução e comparação. */
+.assessment-form fieldset { min-width: 0; margin: 0; border: 0; }
+.assessment-form legend { float: left; width: 100%; margin-bottom: 14px; padding: 0; font: 700 19px/1.3 var(--display); }
+.assessment-form fieldset > legend + * { clear: both; }
+.assessment-form .tracking-fields { margin: 0; }
+.assessment-form summary { cursor: pointer; font: 700 19px/1.3 var(--display); }
+.assessment-form h4 { margin: 20px 0 10px; }
+.measure-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: end; gap: 12px; margin-top: 14px; }
+.custom-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 90px auto; align-items: end; gap: 10px; margin-bottom: 10px; }
+.result-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+.result-list > div { padding: 10px 16px; border-radius: var(--radius-s); background: var(--chuchu-claro); }
+.result-list.highlight > div { background: var(--maracuja-claro); }
+.result-list dt { color: var(--muted); font-size: 13px; }
+.result-list dd { margin: 0; font: 700 18px/1.4 var(--display); }
+.fold-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 86px) 64px; align-items: end; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.fold-row > div { display: grid; align-self: center; }
+.fold-row small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.fold-row output { display: grid; gap: 5px; font-size: 14px; text-align: right; }
+.fold-row output strong { min-height: 44px; font: 700 19px/44px var(--display); }
+.assessment-form .fine-print { margin-top: 10px; }
+.assessment-warning { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--goiaba-polpa); color: var(--goiaba-escuro); font-weight: 500; }
+.references { margin-top: 14px; font-size: 14px; }
+.assessment-form .references summary { font: 600 14px var(--body); }
+.references li { margin-top: 6px; }
+
+.compare-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.metric-chart { min-width: 0; margin: 0; }
+.metric-chart figcaption { display: grid; gap: 8px; margin-bottom: 10px; font: 700 17px var(--display); }
+.metric-chart > div { height: 210px; }
+.metric-chart > p { color: var(--muted); font-size: 15px; }
+.compare-table td small { white-space: normal; }
+
+@media (max-width: 720px) {
+  .compare-selects { grid-template-columns: minmax(0, 1fr); }
+  .fold-row { grid-template-columns: repeat(3, minmax(0, 1fr)) 56px; }
+  .fold-row > div { grid-column: 1 / -1; }
+  .custom-row { grid-template-columns: 1fr 1fr; }
+}

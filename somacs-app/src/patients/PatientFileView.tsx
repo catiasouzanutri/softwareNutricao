@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Archive, ArchiveRestore, ChevronLeft, Copy, Download, Mail, MessageCircle, Pencil, UserCheck } from 'lucide-react'
 import { Plate } from '../components/Plate'
 import { Avatar } from '../components/StageOneScreens'
-import { WeightChart } from '../components/WeightChart'
+import { AssessmentEvolution } from '../anthropometry/AssessmentEvolution'
+import { makeAssessmentPdf } from '../anthropometry/assessmentPdf'
+import { AssessmentSection } from '../anthropometry/AssessmentSection'
 import { formatNumber, localToday, makeId, totalsForFoods } from '../storage'
 import type { PatientGoal } from '../types'
 import { EntrySection, type EntryField } from './EntrySection'
-import { exportHtml, exportJson } from './exportPatient'
-import { ageOf, buildTimeline, dayLabel, fieldGroups, fieldValue, measureLabels, measureText, patientFields, timelineKinds, whatsappInviteLink, type EntryKind, type PatientActions, type PatientField, type PatientFile, type TimelineKind } from './model'
+import { download, exportHtml, exportJson } from './exportPatient'
+import { ageOf, buildTimeline, dayLabel, fieldGroups, fieldValue, patientFields, timelineKinds, whatsappInviteLink, type EntryKind, type PatientActions, type PatientField, type PatientFile, type TimelineKind } from './model'
 import { PrivacySection } from './PrivacySection'
 
 type Section = 'timeline' | 'identity' | 'clinical' | 'measurements' | 'plans' | 'consultations' | 'evolution' | 'diary' | 'goals' | 'documents' | 'privacy'
@@ -19,7 +21,8 @@ interface Props {
   onEdit: () => void
   onNotice: (message: string) => void
   onChanged?: () => Promise<void>
-  onStartPlan?: (patientId: string) => void
+  /** Editor de dieta do paciente. Sem ele (área com login), os planos ainda não existem. */
+  renderDiet?: (patientId: string) => ReactNode
 }
 
 const today = { name: 'date', label: 'Data', type: 'date', required: true } as const
@@ -28,14 +31,13 @@ const consultationFields: EntryField[] = [
   today, { name: 'kind', label: 'Tipo', type: 'select', options: options(['Primeira consulta', 'Retorno', 'Consulta online', 'Avaliação']) }, { name: 'nextDate', label: 'Próximo retorno', type: 'date' },
   { name: 'notes', label: 'Anotações da consulta', type: 'long', required: true }, { name: 'conduct', label: 'Conduta combinada', type: 'long' },
 ]
-const measurementFields: EntryField[] = [today, ...measureLabels.map(([name, label, unit]): EntryField => ({ name, label: `${label} (${unit})`, type: 'decimal' })), { name: 'notes', label: 'Observações', wide: true }]
 const diaryFields: EntryField[] = [today, { name: 'time', label: 'Horário', type: 'time' }, { name: 'meal', label: 'Refeição', placeholder: 'Ex.: almoço' }, { name: 'description', label: 'O que comeu', type: 'long', required: true }, { name: 'notes', label: 'Fome, saciedade ou contexto', wide: true }]
 const goalFields: EntryField[] = [{ name: 'title', label: 'Meta', required: true, wide: true, placeholder: 'Ex.: beber 2 litros de água por dia' }, { ...today, label: 'Combinada em' }, { name: 'dueDate', label: 'Prazo (opcional)', type: 'date' }, { name: 'details', label: 'Detalhes (opcional)', type: 'long' }]
 const documentFields: EntryField[] = [{ name: 'file', label: 'Arquivo (PDF, JPG, PNG ou WebP, até 10 MB)', type: 'file' }, { name: 'title', label: 'Nome do documento', required: true, placeholder: 'Ex.: hemograma' }, { name: 'kind', label: 'Tipo', type: 'select', options: options(['Exame', 'Laudo', 'Receita', 'Termo assinado', 'Outro']) }, { ...today, label: 'Data do documento' }]
 const documentTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 
-export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, onStartPlan }: Props) {
-  const [section, setSection] = useState<Section>('timeline')
+export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, renderDiet }: Props) {
+  const [section, setSection] = useState<Section>(file.plans === null ? 'measurements' : 'plans')
   const [panel, setPanel] = useState<'invite' | 'export' | 'archive' | null>(null)
   const [inviteLink, setInviteLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -43,10 +45,11 @@ export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onCha
   const { patient } = file
   const archived = Boolean(patient.archivedAt)
   const age = ageOf(patient.birthDate)
+  const mainTabs: { id: Section; label: string }[] = [{ id: 'plans', label: 'Dietas' }, { id: 'measurements', label: 'Avaliações' }, { id: 'evolution', label: 'Gráficos' }]
+  const inRecord = !mainTabs.some((tab) => tab.id === section)
   const sections: { id: Section; label: string; count?: number }[] = [
     { id: 'timeline', label: 'Linha do tempo' }, { id: 'identity', label: 'Dados cadastrais' }, { id: 'clinical', label: 'Histórico clínico' },
-    { id: 'measurements', label: 'Avaliações', count: file.measurements.length }, { id: 'plans', label: 'Planos alimentares', count: file.plans?.length }, { id: 'consultations', label: 'Consultas', count: file.consultations.length },
-    { id: 'evolution', label: 'Evolução' }, { id: 'diary', label: 'Diário alimentar', count: file.diary.length }, { id: 'goals', label: 'Metas', count: file.goals.filter((goal) => goal.status === 'open').length },
+    { id: 'consultations', label: 'Consultas', count: file.consultations.length }, { id: 'diary', label: 'Diário alimentar', count: file.diary.length }, { id: 'goals', label: 'Metas', count: file.goals.filter((goal) => goal.status === 'open').length },
     { id: 'documents', label: 'Documentos', count: file.documents.length }, { id: 'privacy', label: 'Privacidade', count: file.privacy.filter((record) => !record.revokedAt).length },
   ]
 
@@ -110,30 +113,34 @@ export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onCha
     </header>
     {archived && <p className="file-alert">Ficha arquivada em {dayLabel(patient.archivedAt)}. Reative para incluir novos registros.</p>}
 
-    <div className="file-body">
-      <label className="file-select">Seção da ficha<select value={section} onChange={(event) => setSection(event.target.value as Section)}>{sections.map((item) => <option key={item.id} value={item.id}>{item.label}{item.count ? ` (${item.count})` : ''}</option>)}</select></label>
-      <nav className="file-nav" aria-label="Seções da ficha">{sections.map((item) => <button key={item.id} aria-current={section === item.id ? 'true' : undefined} onClick={() => setSection(item.id)}>{item.label}{Boolean(item.count) && <span>{item.count}</span>}</button>)}</nav>
+    <div className="section-bar"><div className="section-tabs" role="group" aria-label="Áreas do paciente">
+      {mainTabs.map((tab) => <button key={tab.id} aria-pressed={section === tab.id} onClick={() => setSection(tab.id)}>{tab.label}</button>)}
+      <button aria-pressed={inRecord} onClick={() => { if (!inRecord) setSection('timeline') }}>Prontuário</button>
+    </div></div>
+
+    <div className={inRecord ? 'file-body' : 'file-body file-body-wide'}>
+      {inRecord && <><label className="file-select">Seção da ficha<select value={section} onChange={(event) => setSection(event.target.value as Section)}>{sections.map((item) => <option key={item.id} value={item.id}>{item.label}{item.count ? ` (${item.count})` : ''}</option>)}</select></label>
+      <nav className="file-nav" aria-label="Seções da ficha">{sections.map((item) => <button key={item.id} aria-current={section === item.id ? 'true' : undefined} onClick={() => setSection(item.id)}>{item.label}{Boolean(item.count) && <span>{item.count}</span>}</button>)}</nav></>}
       <div className="file-content">
         {section === 'timeline' && <Timeline file={file} />}
         {section === 'identity' && <section className="stack"><div className="file-section-heading"><h3>Dados cadastrais</h3></div>{fields(['identity', 'routine'])}</section>}
         {section === 'clinical' && <section className="stack"><div className="file-section-heading"><h3>Histórico clínico</h3></div>{fields(['health', 'food', 'notes'])}</section>}
 
-        {section === 'measurements' && <EntrySection title="Avaliações antropométricas" addLabel="Nova avaliação" readOnly={archived} count={file.measurements.length} empty="Registre peso e medidas para acompanhar a evolução." fields={measurementFields}
-          onAdd={async (values) => { if (!measureLabels.some(([key]) => values[key])) { onNotice('Preencha ao menos uma medida.'); return false } return run(() => actions.addEntry('measurements', { id: makeId(), patientId: patient.id, date: values.date, weight: values.weight, waist: values.waist, hip: values.hip, chest: values.chest, arm: values.arm, thigh: values.thigh, notes: values.notes }), 'Avaliação salva.') }}>
-          <div className="panel file-list">{file.measurements.map((item) => <article className="record-row" key={item.id}><div><strong>{dayLabel(item.date)}</strong><span>{measureText(item)}</span>{item.notes && <small>{item.notes}</small>}</div>{!archived && <button className="text-action" onClick={() => remove('measurements', item.id, `a avaliação de ${dayLabel(item.date)}`)}>Remover</button>}</article>)}</div>
-        </EntrySection>}
+        {section === 'measurements' && <AssessmentSection patient={patient} entries={file.measurements} readOnly={archived}
+          onSave={(entry) => run(() => actions.addEntry('measurements', entry), 'Avaliação salva.')}
+          onRemove={(entry) => remove('measurements', entry.id, `a avaliação de ${dayLabel(entry.date)}`)} />}
 
-        {section === 'plans' && <section className="stack"><div className="file-section-heading"><h3>Planos alimentares</h3>{onStartPlan && !archived && <button className="button button-primary" onClick={() => onStartPlan(patient.id)}>Montar plano</button>}</div>
-          {file.plans === null ? <div className="empty-panel"><p>Os planos ainda não ficam salvos na conta do consultório. Eles entram na etapa de dietas.</p></div> : file.plans.length === 0 ? <div className="empty-panel"><p>Nenhum plano salvo. Monte um e use Salvar nova versão para ele aparecer aqui.</p></div>
+        {section === 'plans' && (renderDiet && !archived ? renderDiet(patient.id) : <section className="stack"><div className="file-section-heading"><h3>Dietas</h3></div>
+          {file.plans === null ? <div className="empty-panel"><p>Os planos ainda não ficam salvos na conta do consultório. Eles entram na etapa de dietas.</p></div> : file.plans.length === 0 ? <div className="empty-panel"><p>Nenhum plano salvo.</p></div>
             : <div className="history-list">{file.plans.map((plan) => { const totals = totalsForFoods(plan.meals.flatMap((meal) => meal.foods)); return <article className="history-card" key={plan.id}><Plate totals={totals} /><div><h4>{plan.name}</h4><p>Versão {plan.versionNumber}, {dayLabel(plan.savedAt)}</p><p>{plan.meals.length} {plan.meals.length === 1 ? 'refeição' : 'refeições'}{totals.availability.calories && `, ${formatNumber(Math.round(totals.calories))} kcal`}</p></div></article> })}</div>}
-        </section>}
+        </section>)}
 
         {section === 'consultations' && <EntrySection title="Histórico de consultas" addLabel="Registrar consulta" readOnly={archived} count={file.consultations.length} empty="Nenhuma consulta registrada." fields={consultationFields}
           onAdd={(values) => run(() => actions.addEntry('consultations', { id: makeId(), patientId: patient.id, date: values.date, kind: values.kind, notes: values.notes, conduct: values.conduct, nextDate: values.nextDate }), 'Consulta registrada.')}>
           <div className="stack">{file.consultations.map((item) => <article className="panel consultation" key={item.id}><header><h4>{item.kind}</h4><time dateTime={item.date}>{dayLabel(item.date)}</time></header><p>{item.notes}</p>{item.conduct && <div><strong>Conduta</strong><p>{item.conduct}</p></div>}<footer><span>{item.nextDate && `Retorno previsto para ${dayLabel(item.nextDate)}`}</span>{!archived && <button className="text-action" onClick={() => remove('consultations', item.id, `a consulta de ${dayLabel(item.date)}`)}>Remover</button>}</footer></article>)}</div>
         </EntrySection>}
 
-        {section === 'evolution' && <Evolution file={file} />}
+        {section === 'evolution' && <AssessmentEvolution patient={patient} entries={file.measurements} onExport={(selection) => void run(async () => { await actions.logExport(patient.id); download(makeAssessmentPdf(patient, selection), `avaliacao-${selection.current.date}.pdf`) }, 'Relatório gerado. O arquivo tem dados de saúde, guarde com cuidado.')} />}
 
         {section === 'diary' && <EntrySection title="Diário alimentar" addLabel="Novo registro" readOnly={archived} count={file.diary.length} empty="Anote aqui o que a pessoa relatou que comeu." fields={diaryFields}
           onAdd={(values) => run(() => actions.addEntry('diary', { id: makeId(), patientId: patient.id, date: values.date, time: values.time, meal: values.meal, description: values.description, notes: values.notes }), 'Registro salvo no diário.')}>
@@ -174,20 +181,5 @@ function Timeline({ file }: { file: PatientFile }) {
   return <section className="stack">
     <div className="file-section-heading"><h3>Linha do tempo</h3>{present.length > 1 && <label>Mostrar<select value={kind} onChange={(event) => setKind(event.target.value as TimelineKind | '')}><option value="">Tudo</option>{present.map((id) => <option key={id} value={id}>{timelineKinds[id]}</option>)}</select></label>}</div>
     {items.length === 0 ? <div className="empty-panel"><p>Consultas, avaliações, planos, metas e mudanças no cadastro aparecem aqui em ordem de data.</p></div> : [...months].map(([month, entries]) => <div className="timeline-month" key={month}><h4>{month}</h4><ol>{entries.map((item) => <li key={item.id} data-kind={item.kind}><time dateTime={item.at}>{new Date(item.at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</time><div><strong>{item.title}</strong>{item.text && <p>{item.text}</p>}</div></li>)}</ol></div>)}
-  </section>
-}
-
-function Evolution({ file }: { file: PatientFile }) {
-  const ordered = [...file.measurements].sort((a, b) => a.date.localeCompare(b.date))
-  const value = (text: string) => Number(text.replace(',', '.'))
-  const rows = measureLabels.flatMap(([key, label, unit]) => {
-    const points = ordered.filter((item) => value(item[key]) > 0)
-    if (points.length < 2) return []
-    const first = points[0]; const last = points[points.length - 1]
-    const change = Math.round((value(last[key]) - value(first[key])) * 10) / 10
-    return [{ key, label, unit, first, last, firstValue: value(first[key]), lastValue: value(last[key]), change }]
-  })
-  return <section className="stack"><div className="file-section-heading"><h3>Evolução</h3></div>
-    {rows.length === 0 ? <div className="empty-panel"><p>Com duas avaliações da mesma medida, a comparação aparece aqui.</p></div> : <div className="panel"><WeightChart measurements={file.measurements} /><div className="table-scroll"><table className="evolution-table"><thead><tr><th>Medida</th><th>Primeira</th><th>Mais recente</th><th>Diferença</th></tr></thead><tbody>{rows.map((row) => <tr key={row.key}><th>{row.label}</th><td>{formatNumber(row.firstValue)} {row.unit}<small>{dayLabel(row.first.date)}</small></td><td>{formatNumber(row.lastValue)} {row.unit}<small>{dayLabel(row.last.date)}</small></td><td>{row.change > 0 ? '+' : ''}{formatNumber(row.change)} {row.unit}</td></tr>)}</tbody></table></div></div>}
   </section>
 }

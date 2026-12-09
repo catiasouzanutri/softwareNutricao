@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { emptyPatient } from '../storage'
-import type { Patient } from '../types'
+import type { Assessment, Patient } from '../types'
 import { orNull, patientFields, type EntryKind, type EntryTypes, type PatientActions, type PatientFile } from './model'
 
 type Row = Record<string, unknown>
@@ -19,6 +19,7 @@ function toPatient(row: Row): Patient {
 function check(error: { message: string; code?: string } | null, fallback: string) {
   if (!error) return
   if (/clinic_patients_clinic_email_key/.test(error.message)) throw new Error('Já existe uma ficha com este e-mail neste consultório. Procure também nas arquivadas.')
+  if (error.code === 'PGRST204' && /details/.test(error.message)) throw new Error('O banco de dados ainda não tem a atualização da avaliação antropométrica. Aplique a migração mais recente no Supabase.')
   if (error.code === '42501') throw new Error('Sua conta não tem permissão para fazer isso.')
   throw new Error(fallback)
 }
@@ -31,7 +32,7 @@ function number(value: string) {
 }
 
 function entryRow<K extends EntryKind>(kind: K, entry: EntryTypes[K]): Row {
-  if (kind === 'measurements') { const item = entry as EntryTypes['measurements']; return { date: item.date, weight: number(item.weight), waist: number(item.waist), hip: number(item.hip), chest: number(item.chest), arm: number(item.arm), thigh: number(item.thigh), notes: item.notes } }
+  if (kind === 'measurements') { const item = entry as EntryTypes['measurements']; return { date: item.date, weight: number(item.weight), waist: number(item.waist), hip: number(item.hip), chest: number(item.chest), arm: number(item.arm), thigh: number(item.thigh), notes: item.notes, ...(item.assessment && { details: item.assessment }) } }
   if (kind === 'consultations') { const item = entry as EntryTypes['consultations']; return { date: item.date, kind: item.kind, notes: item.notes, conduct: item.conduct, next_date: orNull(item.nextDate) } }
   if (kind === 'diary') { const item = entry as EntryTypes['diary']; return { date: item.date, time: orNull(item.time), meal: item.meal, description: item.description, notes: item.notes } }
   const item = entry as EntryTypes['goals']
@@ -60,7 +61,7 @@ export async function loadPatientFile(client: SupabaseClient, clinicId: string, 
   const pending = rows(invites)[0]
   return {
     patient: toPatient(patient.data as unknown as Row), plans: null,
-    measurements: rows(measurements).map((row) => ({ ...base(row), weight: text(row.weight), waist: text(row.waist), hip: text(row.hip), chest: text(row.chest), arm: text(row.arm), thigh: text(row.thigh), notes: text(row.notes) })),
+    measurements: rows(measurements).map((row) => ({ ...base(row), weight: text(row.weight), waist: text(row.waist), hip: text(row.hip), chest: text(row.chest), arm: text(row.arm), thigh: text(row.thigh), notes: text(row.notes), ...(row.details ? { assessment: row.details as Assessment } : {}) })),
     consultations: rows(consultations).map((row) => ({ ...base(row), kind: text(row.kind), notes: text(row.notes), conduct: text(row.conduct), nextDate: text(row.next_date) })),
     diary: rows(diary).map((row) => ({ ...base(row), time: text(row.time).slice(0, 5), meal: text(row.meal), description: text(row.description), notes: text(row.notes) })),
     goals: rows(goals).map((row) => ({ ...base(row), title: text(row.title), details: text(row.details), dueDate: text(row.due_date), status: row.status as 'open', closedOn: text(row.closed_on) })),

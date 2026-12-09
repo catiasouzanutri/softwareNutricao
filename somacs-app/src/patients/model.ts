@@ -1,3 +1,4 @@
+import { metricsFor, withUnit } from '../anthropometry/metrics'
 import { localToday } from '../storage'
 import type { Consultation, DiaryEntry, LegalBasis, MeasurementEntry, Patient, PatientDocument, PatientEvent, PatientGoal, PatientTextField, PlanVersion, PrivacyRecord } from '../types'
 
@@ -113,7 +114,11 @@ export function matchesSearch(patient: Patient, query: string) {
 export const measureLabels: [keyof Pick<MeasurementEntry, 'weight' | 'waist' | 'hip' | 'chest' | 'arm' | 'thigh'>, string, string][] = [
   ['weight', 'Peso', 'kg'], ['waist', 'Cintura', 'cm'], ['hip', 'Quadril', 'cm'], ['chest', 'Tórax', 'cm'], ['arm', 'Braço', 'cm'], ['thigh', 'Coxa', 'cm'],
 ]
-export const measureText = (item: MeasurementEntry) => measureLabels.filter(([key]) => item[key]).map(([key, label, unit]) => `${label} ${item[key].replace('.', ',')} ${unit}`).join(', ') || 'Sem medidas preenchidas'
+export function measureText(item: MeasurementEntry) {
+  const data = item.assessment
+  if (!data) return measureLabels.filter(([key]) => item[key]).map(([key, label, unit]) => `${label} ${item[key].replace('.', ',')} ${unit}`).join(', ') || 'Sem medidas preenchidas'
+  return metricsFor([item]).flatMap((metric) => { const value = metric.get(item); return value === null ? [] : [`${metric.label} ${withUnit(value, metric.unit)}`] }).join(', ') || 'Sem medidas preenchidas'
+}
 
 export type TimelineKind = 'consultation' | 'measurement' | 'plan' | 'goal' | 'diary' | 'document' | 'privacy' | 'record'
 export const timelineKinds: Record<TimelineKind, string> = { consultation: 'Consultas', measurement: 'Avaliações', plan: 'Planos', goal: 'Metas', diary: 'Diário', document: 'Documentos', privacy: 'Privacidade', record: 'Ficha e acesso' }

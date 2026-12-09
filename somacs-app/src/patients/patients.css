@@ -112,3 +112,6 @@ label small { color: var(--muted); font-size: 14px; font-weight: 400; line-heigh
   .form-bar .button { flex: 1; }
   .timeline-month li { gap: 34px; }
 }
+
+/* Dietas, Avaliações e Gráficos usam a largura toda da ficha. */
+.file-body-wide { grid-template-columns: minmax(0, 1fr); }
