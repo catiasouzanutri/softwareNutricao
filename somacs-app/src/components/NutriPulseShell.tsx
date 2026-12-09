@@ -130,7 +130,7 @@ export function NutriPulseShell({ area, section, title, subtitle, headerTools, c
         {children}
       </main>
 
-      <footer className="product-footer">NutriPulse · Etapa 1 · Interface demonstrativa, ainda sem autenticação ou sincronização.</footer>
+      <footer className="product-footer">NutriPulse · Dados do SOMACS ficam neste navegador; a Agenda Google é conectada separadamente.</footer>
     </div>
 
     <nav className="mobile-bottom-nav" aria-label="Navegação mobile">

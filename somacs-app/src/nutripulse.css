@@ -160,6 +160,55 @@ button { -webkit-tap-highlight-color: transparent; }
 .input-suffix input:focus, input:focus, select:focus, textarea:focus { border-color: #0f766e; box-shadow: 0 0 0 2px rgb(15 118 110 / 12%); }
 .app-footer { color: #819096; }
 
+.google-calendar-page { display: grid; max-width: 920px; gap: 14px; }
+.google-calendar-connection { display: flex; align-items: center; gap: 14px; padding: 19px; }
+.google-calendar-icon, .google-calendar-setup-icon { display: grid; width: 43px; height: 43px; flex: 0 0 43px; place-items: center; border-radius: 14px; background: #eff8f6; color: #0f766e; }
+.google-calendar-connection-copy { min-width: 0; flex: 1; }
+.google-calendar-connection-copy h2, .google-calendar-section-heading h2 { margin: 5px 0 4px; color: #203936; font-size: 16px; letter-spacing: -.03em; }
+.google-calendar-connection-copy > p:last-child { margin: 0; color: #718087; font-size: 10px; line-height: 1.55; }
+.google-calendar-connected { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: #edf7f2; color: #327553; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.google-calendar-connected span { width: 7px; height: 7px; border-radius: 50%; background: #3c9d69; }
+.google-calendar-setup { display: flex; align-items: flex-start; gap: 12px; padding: 17px; background: #fffdf8; }
+.google-calendar-setup-icon { width: 36px; height: 36px; flex-basis: 36px; background: #fff4e5; color: #9a641d; }
+.google-calendar-setup h3 { margin: 1px 0 7px; color: #544431; font-size: 12px; }
+.google-calendar-setup p { margin: 4px 0 0; color: #766d60; font-size: 10px; line-height: 1.6; }
+.google-calendar-setup code { padding: 1px 4px; border-radius: 4px; background: #f2eee5; color: #584e41; font-size: 9px; overflow-wrap: anywhere; }
+.google-calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.google-calendar-toolbar .button, .google-calendar-form-actions .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding-inline: 13px; font-size: 10px; }
+.google-calendar-disconnect { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; margin-left: auto; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: #718087; font-size: 9px; cursor: pointer; }
+.google-calendar-disconnect:hover { background: #f2f6f6; color: #445c58; }
+.google-calendar-form { display: grid; gap: 12px; padding: 17px; }
+.google-calendar-form label { display: grid; min-width: 0; gap: 6px; color: #3a514d; font-size: 10px; font-weight: 650; }
+.google-calendar-form label > span { color: #899397; font-size: 9px; font-weight: 450; }
+.google-calendar-form input, .google-calendar-form textarea { width: 100%; min-height: 40px; padding: 9px 10px; border: 1px solid #dfe7e8; border-radius: 9px; background: #fff; color: #263b38; font: inherit; font-size: 11px; }
+.google-calendar-form textarea { resize: vertical; }
+.google-calendar-form-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 9px; }
+.google-calendar-privacy { margin: -2px 0 0; color: #81765f; font-size: 9px; line-height: 1.5; }
+.google-calendar-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.google-calendar-message { display: flex; align-items: flex-start; gap: 8px; padding: 11px 13px; border: 1px solid; border-radius: 11px; font-size: 10px; line-height: 1.5; }
+.google-calendar-message svg { flex: 0 0 auto; }
+.google-calendar-message.is-error { border-color: #f0d4d0; background: #fff7f5; color: #9b4d43; }
+.google-calendar-message.is-success { border-color: #d5e9dd; background: #f4fbf6; color: #3c7651; }
+.google-calendar-events { display: grid; gap: 12px; }
+.google-calendar-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 8px 2px 1px; }
+.google-calendar-section-heading h2 { margin-bottom: 0; font-size: 19px; }
+.google-calendar-section-heading > span { color: #89959a; font-size: 9px; }
+.google-calendar-day { display: grid; gap: 7px; }
+.google-calendar-day > h3 { margin: 5px 2px 0; color: #647670; font-size: 10px; font-weight: 700; text-transform: capitalize; }
+.google-calendar-day-events { display: grid; gap: 7px; }
+.google-calendar-event { display: flex; min-width: 0; align-items: center; gap: 13px; padding: 13px 15px; }
+.google-calendar-event > time { min-width: 89px; color: #0f766e; font-size: 10px; font-weight: 700; }
+.google-calendar-event-copy { min-width: 0; flex: 1; }
+.google-calendar-event-copy strong { display: block; overflow-wrap: anywhere; color: #314743; font-size: 11px; }
+.google-calendar-event-copy p { margin: 4px 0 0; color: #79878b; font-size: 9px; line-height: 1.5; white-space: pre-line; }
+.google-calendar-event > a { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 9px; background: #f0f7f6; color: #32766f; }
+.google-calendar-empty { display: grid; min-height: 160px; justify-items: center; align-content: center; gap: 8px; color: #73908a; text-align: center; }
+.google-calendar-empty strong { color: #49625d; font-size: 11px; }
+.google-calendar-empty p { margin: 0; color: #879397; font-size: 9px; line-height: 1.5; }
+.google-calendar-footnote { margin: 1px 2px; color: #8a969a; font-size: 9px; line-height: 1.5; }
+.spin { animation: google-calendar-spin 1s linear infinite; }
+@keyframes google-calendar-spin { to { transform: rotate(360deg); } }
+
 @media (max-width: 1050px) {
   .product-sidebar { width: 222px; }
   .product-workspace { margin-left: 222px; }
@@ -233,4 +282,13 @@ button { -webkit-tap-highlight-color: transparent; }
   .patient-totals strong { font-size: 14px; }
   .section-tabs { width: 100%; }
   .section-tabs button { flex: 1; padding-inline: 8px; font-size: 9px; }
+  .google-calendar-connection { align-items: flex-start; gap: 10px; padding: 14px; }
+  .google-calendar-icon { width: 36px; height: 36px; flex-basis: 36px; }
+  .google-calendar-connection-copy h2 { font-size: 13px; }
+  .google-calendar-connected { padding: 5px 7px; font-size: 8px; }
+  .google-calendar-form-row { grid-template-columns: 1fr 1fr; }
+  .google-calendar-form-row label:first-child { grid-column: 1 / -1; }
+  .google-calendar-event { align-items: flex-start; gap: 8px; padding: 11px; }
+  .google-calendar-event > time { min-width: 66px; font-size: 9px; }
+  .google-calendar-event-copy strong { font-size: 10px; }
 }

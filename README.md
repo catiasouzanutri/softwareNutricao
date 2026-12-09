@@ -24,6 +24,10 @@ npm run dev
 
 O Vite mostra o endereço local para abrir no navegador. Os dados desta versão ficam naquele navegador; não sincronizam entre dispositivos.
 
+## Integração com Google Agenda
+
+A área Agenda lista e cria eventos no calendário principal do Google depois da configuração OAuth. Siga [`docs/google-agenda.md`](docs/google-agenda.md). A integração requer um ID de cliente OAuth próprio; o token é temporário e fica só na memória do navegador.
+
 ## Etapas
 
 - **Etapa 0 — arquitetura e planejamento:** documentada em [`docs/arquitetura-e-plano.md`](docs/arquitetura-e-plano.md).

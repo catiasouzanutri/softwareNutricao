@@ -4,6 +4,7 @@ import './App.css'
 import './theme.css'
 import './nutripulse.css'
 import { HistoryPanel } from './components/HistoryPanel'
+import { GoogleCalendarPanel } from './components/GoogleCalendarPanel'
 import { NutriPulseShell, type NutriPulseArea, type NutriPulseSection } from './components/NutriPulseShell'
 import { PatientProgress } from './components/PatientProgress'
 import { PatientView } from './components/PatientView'
@@ -21,7 +22,7 @@ const headings: Record<NutriPulseSection, { title: string; subtitle: string }> =
   patients: { title: 'Pacientes', subtitle: 'Perfis locais já existentes do SOMACS, mantidos nesta etapa.' },
   evaluations: { title: 'Avaliações', subtitle: 'Estrutura de navegação preparada para as próximas etapas.' },
   diets: { title: 'Planos alimentares', subtitle: 'Continue usando os planos locais que já funcionam.' },
-  calendar: { title: 'Agenda', subtitle: 'A estrutura visual da agenda está prevista aqui.' },
+  calendar: { title: 'Agenda', subtitle: 'Consulte e crie eventos na sua agenda Google.' },
   finance: { title: 'Financeiro', subtitle: 'A área ficará disponível quando o módulo financeiro for desenvolvido.' },
   reports: { title: 'Relatórios', subtitle: 'A estrutura visual dos relatórios está preparada.' },
   settings: { title: 'Configurações', subtitle: 'Dados locais, backups e informações do ambiente.' },
@@ -173,7 +174,7 @@ function App() {
         : <FeaturePreview title="Avaliações" description="Esta etapa prepara a navegação. O acompanhamento que já existia no SOMACS continua disponível no botão abaixo; novos módulos de avaliação ficam para a etapa própria." icon={ChartNoAxesCombined} area="professional" action="Abrir acompanhamento existente" onAction={() => setShowExistingProgress(true)} />
       case 'diets': return <section className="existing-feature-wrap"><div className="section-tabs" role="tablist" aria-label="Planos alimentares"><button role="tab" aria-selected={dietTab === 'editor'} className={dietTab === 'editor' ? 'active' : ''} onClick={() => setDietTab('editor')}>Plano atual</button><button role="tab" aria-selected={dietTab === 'history'} className={dietTab === 'history' ? 'active' : ''} onClick={() => setDietTab('history')}>Versões salvas</button></div>{dietTab === 'editor' ? <PlanEditor patients={data.patients} draft={data.draft} notice={notice} onChange={changeDraft} onSave={saveVersion} onNewPlan={newPlan} onPrint={() => window.print()} onSharePdf={sharePlanPdf} /> : <HistoryPanel versions={data.versions} patients={data.patients} onDuplicate={duplicateVersion} />}</section>
       case 'settings': return <SettingsPanel onExport={exportBackup} onImport={() => importRef.current?.click()} />
-      case 'calendar': return <FeaturePreview title="Agenda" description="O calendário e seus estados serão conectados em uma etapa própria. Nenhum horário fictício pode ser salvo ou enviado por esta prévia." icon={CalendarDays} area="professional" />
+      case 'calendar': return <GoogleCalendarPanel />
       case 'finance': return <FeaturePreview title="Financeiro" description="A tela está no mapa do produto, mas cálculos e lançamentos financeiros não fazem parte desta etapa." icon={Wallet} area="professional" />
       case 'reports': return <FeaturePreview title="Relatórios" description="A estrutura de navegação está preparada. Os relatórios serão ligados a dados reais nas etapas correspondentes." icon={FileText} area="professional" />
       default: return <ProfessionalDashboard onNavigate={navigateTo} />
