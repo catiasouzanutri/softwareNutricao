@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Archive, ArchiveRestore, ChevronLeft, Download, Mail, Pencil, UserCheck } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronLeft, Copy, Download, Mail, MessageCircle, Pencil, UserCheck } from 'lucide-react'
 import { Plate } from '../components/Plate'
 import { Avatar } from '../components/StageOneScreens'
 import { WeightChart } from '../components/WeightChart'
@@ -7,7 +7,7 @@ import { formatNumber, localToday, makeId, totalsForFoods } from '../storage'
 import type { PatientGoal } from '../types'
 import { EntrySection, type EntryField } from './EntrySection'
 import { exportHtml, exportJson } from './exportPatient'
-import { ageOf, buildTimeline, dayLabel, fieldGroups, fieldValue, measureLabels, measureText, patientFields, timelineKinds, type EntryKind, type PatientActions, type PatientField, type PatientFile, type TimelineKind } from './model'
+import { ageOf, buildTimeline, dayLabel, fieldGroups, fieldValue, measureLabels, measureText, patientFields, timelineKinds, whatsappInviteLink, type EntryKind, type PatientActions, type PatientField, type PatientFile, type TimelineKind } from './model'
 import { PrivacySection } from './PrivacySection'
 
 type Section = 'timeline' | 'identity' | 'clinical' | 'measurements' | 'plans' | 'consultations' | 'evolution' | 'diary' | 'goals' | 'documents' | 'privacy'
@@ -37,6 +37,8 @@ const documentTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp
 export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, onStartPlan }: Props) {
   const [section, setSection] = useState<Section>('timeline')
   const [panel, setPanel] = useState<'invite' | 'export' | 'archive' | null>(null)
+  const [inviteLink, setInviteLink] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
   const [busy, setBusy] = useState(false)
   const { patient } = file
   const archived = Boolean(patient.archivedAt)
@@ -81,17 +83,27 @@ export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onCha
         {patient.allergies && <p className="allergy-tag">Alergia: {patient.allergies}</p>}</div>
       <div className="file-actions">
         <button className="button button-dark" onClick={onEdit}><Pencil size={17} aria-hidden="true" />Editar</button>
-        {file.access.state === 'linked' ? <span className="access-linked"><UserCheck size={18} aria-hidden="true" />Conta vinculada</span> : !archived && <button className="button button-secondary" aria-expanded={panel === 'invite'} onClick={() => setPanel(panel === 'invite' ? null : 'invite')}><Mail size={17} aria-hidden="true" />Convidar para o app</button>}
+        {file.access.state === 'linked' ? <span className="access-linked"><UserCheck size={18} aria-hidden="true" />Conta vinculada</span> : !archived && <button className="button button-secondary" aria-expanded={panel === 'invite'} onClick={() => { setInviteLink(null); setPanel(panel === 'invite' ? null : 'invite') }}><Mail size={17} aria-hidden="true" />Convidar para o app</button>}
         <button className="button button-secondary" aria-expanded={panel === 'export'} onClick={() => setPanel(panel === 'export' ? null : 'export')}><Download size={17} aria-hidden="true" />Exportar</button>
         {archived ? <button className="button button-secondary" disabled={busy} onClick={() => void run(() => actions.setArchived(patient.id, false), 'Ficha reativada.')}><ArchiveRestore size={17} aria-hidden="true" />Reativar</button> : <button className="button button-secondary" aria-expanded={panel === 'archive'} onClick={() => setPanel(panel === 'archive' ? null : 'archive')}><Archive size={17} aria-hidden="true" />Arquivar</button>}
       </div>
       {panel === 'invite' && <div className="file-panel">
         <h3>{file.access.state === 'pending' ? 'Convite aguardando aceite' : 'Convidar para o app'}</h3>
-        {!actions.invite ? <p>O convite vai por e-mail e cria um login, por isso depende do Supabase, que ainda não está configurado. Ele funciona nas fichas cadastradas na área com login. As fichas deste navegador ainda não passam para lá sozinhas.</p>
-          : !patient.email ? <><p>Falta o e-mail no cadastro. É ele que identifica a conta da pessoa.</p><button className="button button-dark" onClick={onEdit}>Preencher e-mail</button></>
-            : <><p>{file.access.state === 'pending' ? `O convite para ${patient.email} vale até ${new Date(file.access.expiresAt ?? '').toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : `Enviaremos um link para ${patient.email}, válido por uma hora. Ao aceitar, a conta se une a esta ficha. Observações clínicas não ficam visíveis para o paciente.`}</p>
+        {!actions.invite ? <p>O convite cria um login para a pessoa, por isso depende do Supabase, que ainda não está configurado. Ele funciona nas fichas cadastradas na área com login. As fichas deste navegador ainda não passam para lá sozinhas.</p>
+          : !patient.email ? <><p>Falta o e-mail no cadastro. É ele que identifica a conta da pessoa (o link pode ser enviado por WhatsApp, mas a conta usa esse e-mail).</p><button className="button button-dark" onClick={onEdit}>Preencher e-mail</button></>
+            : <>
+              <p>{file.access.state === 'pending' && !inviteLink ? `Há um convite ativo até ${new Date(file.access.expiresAt ?? '').toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Gere um novo link se precisar reenviar.` : 'Gere um link de acesso, válido por uma hora, e envie você mesma por WhatsApp ou outro canal. Ao abrir e entrar, a conta se une a esta ficha. Observações clínicas não ficam visíveis para o paciente.'}</p>
               {!file.privacy.some((record) => !record.revokedAt) && <p>Ainda não há base legal registrada. <button className="link-button" onClick={() => { setSection('privacy'); setPanel(null) }}>Registrar em Privacidade</button></p>}
-              <button className="button button-dark" disabled={busy} onClick={() => void run(() => actions.invite!(patient), '')}>{busy ? 'Enviando…' : file.access.state === 'pending' ? 'Reenviar convite' : 'Enviar convite'}</button></>}
+              {!inviteLink
+                ? <button className="button button-dark" disabled={busy} onClick={() => void run(async () => { const result = await actions.invite!(patient); setInviteLink(result.link); setCopied(false); return result.message }, '')}>{busy ? 'Gerando…' : file.access.state === 'pending' ? 'Gerar novo link' : 'Gerar link de convite'}</button>
+                : <div className="invite-link">
+                    <input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} />
+                    <div className="actions">
+                      <button type="button" className="button button-secondary" onClick={() => { void navigator.clipboard.writeText(inviteLink).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) }).catch(() => onNotice('Não foi possível copiar. Selecione o texto e copie manualmente.')) }}><Copy size={16} aria-hidden="true" />{copied ? 'Copiado!' : 'Copiar link'}</button>
+                      {patient.phone && <a className="button button-dark" href={whatsappInviteLink(patient.phone, patient.name, inviteLink)} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true" />Enviar por WhatsApp</a>}
+                    </div>
+                  </div>}
+            </>}
       </div>}
       {panel === 'export' && <div className="file-panel"><h3>Exportar ficha completa</h3><p>Inclui as observações clínicas e a lista de documentos, sem os arquivos anexados. A exportação fica na linha do tempo.</p><div className="actions"><button className="button button-dark" disabled={busy} onClick={() => void exportFile('html')}>Para ler ou imprimir (HTML)</button><button className="button button-secondary" disabled={busy} onClick={() => void exportFile('json')}>Para outro sistema (JSON)</button></div></div>}
       {panel === 'archive' && <div className="file-panel"><h3>Arquivar {patient.name}?</h3><p>A ficha sai das listas, mas nada é apagado e você pode reativar quando quiser. {file.access.state === 'linked' ? 'O acesso do paciente ao app continua.' : 'Convites pendentes são cancelados.'}</p><button className="button button-dark" disabled={busy} onClick={() => void run(() => actions.setArchived(patient.id, true), 'Ficha arquivada.').then((done) => { if (done) setPanel(null) })}>Arquivar ficha</button></div>}

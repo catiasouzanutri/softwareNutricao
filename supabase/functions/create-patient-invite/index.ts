@@ -62,21 +62,30 @@ Deno.serve(async (request) => {
 
     const redirect = new URL(redirectBase)
     redirect.searchParams.set('invite_id', invitation.id)
-    let { error: emailError } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: redirect.toString(), data: { display_name: patient.display_name } })
-    if (emailError?.code === 'email_exists' || emailError?.code === 'user_already_exists') {
-      // A pessoa já tem conta: recebe um link de entrada. A resposta é igual à do
-      // convite novo, para não revelar se o e-mail tem cadastro.
-      const mailer = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false, flowType: 'implicit' } })
-      ;({ error: emailError } = await mailer.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirect.toString() } }))
+    // Gera o link sem mandar e-mail: a nutricionista envia pelo canal que quiser
+    // (WhatsApp, por exemplo). Evita também o limite de envio de e-mail do plano grátis.
+    let { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
+      type: 'invite',
+      email,
+      options: { redirectTo: redirect.toString(), data: { display_name: patient.display_name } },
+    })
+    if (linkError?.code === 'email_exists' || linkError?.code === 'user_already_exists') {
+      // A pessoa já tem conta: gera um link de entrada (não revela ao front que já existia).
+      ;({ data: linkData, error: linkError } = await admin.auth.admin.generateLink({
+        type: 'magiclink',
+        email,
+        options: { redirectTo: redirect.toString() },
+      }))
     }
-    if (emailError) {
+    const inviteLink = linkData?.properties?.action_link
+    if (linkError || !inviteLink) {
       await admin.from('patient_invitations').delete().eq('id', invitation.id)
-      return response(request, { error: 'email_delivery_failed' }, 502)
+      return response(request, { error: 'link_creation_failed' }, 502)
     }
     // Só o convite mais novo continua valendo.
     await admin.from('patient_invitations').update({ status: 'revoked' }).eq('clinic_patient_id', patient.id).eq('status', 'pending').neq('id', invitation.id)
     await admin.from('patient_events').insert({ clinic_id: clinicId, patient_id: patient.id, actor_id: user.id, type: 'invited' })
-    return response(request, { ok: true, expires_at: expiresAt })
+    return response(request, { ok: true, expires_at: expiresAt, invite_link: inviteLink })
   } catch {
     return response(request, { error: 'invalid_request' }, 400)
   }

@@ -44,6 +44,7 @@ export function PrivacySection({ patient, records, onAdd, onRevoke }: Props) {
         <label className="wide-field">Finalidade<select value={purpose} onChange={(event) => choosePurpose(event.target.value)}>{privacyPurposes.map((item) => <option key={item.label}>{item.label}</option>)}<option value="other">Outra finalidade</option></select></label>
         {purpose === 'other' && <label className="wide-field">Qual finalidade?<input name="customPurpose" required maxLength={200} /></label>}
         <label className="wide-field">Base legal<select value={basis} onChange={(event) => setBasis(event.target.value as LegalBasis)}>{Object.entries(legalBases).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select><small>{legalBases[basis].hint} {legalBases[basis].article}.</small></label>
+        {legalBases[basis].condition && <p className="file-alert">{legalBases[basis].condition}</p>}
         <label>Data<input name="date" type="date" required defaultValue={localToday()} max={localToday()} /></label>
         <label>{minor ? 'Responsável legal' : basis === 'consent' ? 'Quem autorizou' : 'Quem foi informado'}<input name="grantedBy" required maxLength={160} defaultValue={minor ? '' : patient.name} /></label>
         <label>Como foi registrado<select name="channel">{channels.filter((channel) => basis !== 'consent' || channel !== channels[3]).map((channel) => <option key={channel}>{channel}</option>)}</select></label>

@@ -26,9 +26,9 @@ export const fieldGroups: { id: PatientField['group']; label: string }[] = [
   { id: 'identity', label: 'Dados cadastrais' }, { id: 'routine', label: 'Objetivo e rotina' }, { id: 'health', label: 'Saúde' }, { id: 'food', label: 'Alimentação' }, { id: 'notes', label: 'Observações' },
 ]
 
-export const legalBases: Record<LegalBasis, { label: string; article: string; hint: string }> = {
+export const legalBases: Record<LegalBasis, { label: string; article: string; hint: string; condition?: string }> = {
   consent: { label: 'Consentimento', article: 'LGPD, art. 7º, I e art. 11, I', hint: 'A pessoa autorizou esta finalidade específica e pode revogar quando quiser. Guarde a prova.' },
-  health_care: { label: 'Tutela da saúde', article: 'LGPD, art. 7º, VIII e art. 11, II, f', hint: 'Só vale para procedimento feito por profissional ou serviço de saúde. Estudante: confirme com quem supervisiona.' },
+  health_care: { label: 'Tutela da saúde', article: 'LGPD, art. 7º, VIII e art. 11, II, f', hint: 'Só vale para procedimento feito por profissional ou serviço de saúde. Estudante: confirme com quem supervisiona.', condition: 'Condição legal (art. 11, § 4º): o dado fica em sigilo, salvo o que for compartilhado com o próprio paciente ou necessário para a assistência à saúde. Compartilhar para outro fim (pesquisa, divulgação, terceiro sem relação com o atendimento) exige outra base, normalmente consentimento.' },
   legal_obligation: { label: 'Obrigação legal ou regulatória', article: 'LGPD, art. 7º, II e art. 11, II, a', hint: 'Quando uma lei ou norma obriga a guardar ou informar o dado.' },
   contract_rights: { label: 'Contrato e exercício de direitos', article: 'LGPD, art. 7º, V e art. 11, II, d', hint: 'Dados necessários para cumprir o que foi contratado com a pessoa.' },
   vital_interest: { label: 'Proteção da vida', article: 'LGPD, art. 7º, VII e art. 11, II, e', hint: 'Situação de risco à vida ou à integridade física.' },
@@ -36,11 +36,22 @@ export const legalBases: Record<LegalBasis, { label: string; article: string; hi
 /** Sugestões de ponto de partida. A base final é escolha do consultório. */
 export const privacyPurposes: { label: string; basis: LegalBasis }[] = [
   { label: 'Atendimento nutricional e prontuário', basis: 'health_care' },
+  { label: 'Avaliação antropométrica e exames', basis: 'health_care' },
+  { label: 'Prescrição e ajuste do plano alimentar', basis: 'health_care' },
+  { label: 'Encaminhamento ou troca de informação com outro profissional do caso', basis: 'health_care' },
   { label: 'Acesso do paciente ao aplicativo', basis: 'contract_rights' },
   { label: 'Fotos de evolução', basis: 'consent' },
   { label: 'Lembretes por mensagem ou e-mail', basis: 'consent' },
   { label: 'Divulgação de imagem ou resultado', basis: 'consent' },
 ]
+
+/** Limpa o telefone e monta o link do WhatsApp com a mensagem pronta. */
+export function whatsappInviteLink(phone: string, patientName: string, link: string) {
+  const digits = phone.replace(/\D/g, '')
+  const withCountry = digits.length <= 11 ? `55${digits}` : digits
+  const text = `Olá, ${patientName}! Aqui está o link para você acessar o NutriPulse e acompanhar seu atendimento: ${link}\n\nEle vale por 1 hora.`
+  return `https://wa.me/${withCountry}?text=${encodeURIComponent(text)}`
+}
 
 export interface PatientAccess { state: 'local' | 'none' | 'pending' | 'linked'; expiresAt?: string }
 export interface PatientFile {
@@ -70,7 +81,7 @@ export interface PatientActions {
   addPrivacy: (record: PrivacyRecord) => Promise<void>
   revokePrivacy: (record: PrivacyRecord, reason: string) => Promise<void>
   logExport: (id: string) => Promise<void>
-  invite?: (patient: Patient) => Promise<string>
+  invite?: (patient: Patient) => Promise<{ message: string; link: string }>
 }
 
 export function dayLabel(date: string) {

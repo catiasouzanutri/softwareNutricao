@@ -75,8 +75,9 @@ const inviteErrors: Record<string, string> = {
   patient_email_missing: 'Preencha o e-mail no cadastro antes de convidar.',
   patient_already_linked: 'Esta ficha já tem uma conta vinculada.',
   patient_archived: 'Reative a ficha antes de convidar.',
-  invitation_sent_recently: 'Um convite acabou de ser enviado. Aguarde um minuto para reenviar.',
+  invitation_sent_recently: 'Um link acabou de ser gerado. Aguarde um minuto para gerar outro.',
   clinic_access_denied: 'Sua conta não tem permissão para convidar pacientes.',
+  link_creation_failed: 'Não foi possível gerar o link agora. Tente de novo.',
 }
 
 export function cloudActions(client: SupabaseClient, clinicId: string): PatientActions {
@@ -125,13 +126,15 @@ export function cloudActions(client: SupabaseClient, clinicId: string): PatientA
       check(error, 'A exportação não foi registrada, então o arquivo não foi gerado. Tente de novo.')
     },
     async invite(patient) {
-      const { error } = await client.functions.invoke('create-patient-invite', { body: { clinic_id: clinicId, clinic_patient_id: patient.id } })
+      const { data, error } = await client.functions.invoke('create-patient-invite', { body: { clinic_id: clinicId, clinic_patient_id: patient.id } })
       if (error) {
         const response = (error as { context?: unknown }).context
         const code = response instanceof Response ? ((await response.json().catch(() => ({}))) as { error?: string }).error ?? '' : ''
-        throw new Error(inviteErrors[code] ?? 'O convite não foi enviado. Confira a configuração de e-mail e tente de novo.')
+        throw new Error(inviteErrors[code] ?? 'O link não foi gerado. Tente de novo.')
       }
-      return `Convite enviado para ${patient.email}.`
+      const link = (data as { invite_link?: string } | null)?.invite_link ?? ''
+      if (!link) throw new Error('O link não foi gerado. Tente de novo.')
+      return { message: 'Link gerado. Copie ou envie pelo WhatsApp.', link }
     },
   }
 }

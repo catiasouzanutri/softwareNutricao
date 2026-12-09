@@ -1,6 +1,6 @@
 # Etapa 3: cadastro e prontuário do paciente
 
-**Estado:** funciona no modo local. A versão com login (Supabase) está escrita e o banco foi testado em PostgreSQL 16 com um esquema `auth`/`storage` simulado. Ainda não rodou em um projeto Supabase real.
+**Estado:** funciona no modo local e com login, em um projeto Supabase real (`nutriCatia`, região São Paulo). O banco foi testado em PostgreSQL 16 com um esquema `auth`/`storage` simulado (27 testes) e depois validado de ponta a ponta no projeto real: cadastro, convite, aceite e vínculo sem duplicar, com dados fictícios removidos depois do teste.
 
 ## O que existe
 
@@ -9,7 +9,7 @@
 - Ficha com linha do tempo, dados cadastrais, histórico clínico, avaliações, planos, consultas, evolução, diário, metas, documentos e privacidade.
 - Arquivar e reativar. O app não apaga fichas.
 - Exportar em HTML (ler ou imprimir) e JSON (outro sistema).
-- Convite por e-mail que une a conta à ficha existente.
+- Convite por link (gerado pelo app, enviado por WhatsApp ou outro canal) que une a conta à ficha existente.
 - Registro de finalidade, base legal, prova e revogação (LGPD).
 
 O código fica em `somacs-app/src/patients/`. `model.ts` define os campos e o contrato `PatientActions`; `localPatients.ts` e `cloudPatients.ts` são as duas implementações.
@@ -28,11 +28,14 @@ Os dados do modo local não são enviados para o Supabase automaticamente.
 ## Convite sem duplicar
 
 1. A função `create-patient-invite` recebe só o consultório e a ficha. Nome e e-mail vêm do cadastro, e ela não cria fichas.
-2. Quem não tem conta recebe um convite. Quem já tem recebe um link de entrada.
-3. `accept_patient_invitation` confere e-mail confirmado, prazo e ficha ativa, e preenche `patient_user_id` na ficha existente.
-4. Um índice único impede duas fichas com o mesmo e-mail no consultório. Trocar o e-mail cancela convites pendentes.
+2. Em vez de mandar e-mail (o plano grátis do Supabase tem limite baixo de envio), a função gera o link com `generateLink` e devolve para a tela. A nutricionista copia ou manda direto pelo WhatsApp (botão pronto, usando o telefone do cadastro).
+3. Quem não tem conta recebe um link de convite. Quem já tem recebe um link de entrada — a resposta é igual nos dois casos, para não revelar se o e-mail já tinha cadastro.
+4. `accept_patient_invitation` confere e-mail confirmado, prazo e ficha ativa, e preenche `patient_user_id` na ficha existente. Testado no projeto real: a conta se uniu à ficha sem criar uma segunda.
+5. Um índice único impede duas fichas com o mesmo e-mail no consultório. Trocar o e-mail cancela convites pendentes.
 
 Correção da Etapa 2: o cliente usa PKCE, que recusa o formato de link dos convites. Agora `src/lib/supabase.ts` trata links com `invite_id`.
+
+Correção encontrada ao validar no projeto real: as concessões da migração de Etapa 3 eram só para `authenticated`; a `service_role`, usada pela função do convite para checar a clínica e a ficha, não tinha `SELECT` nas tabelas e a função falhava. Corrigido na migração `202612100002_grants_service_role.sql`.
 
 ## Quem vê o quê
 

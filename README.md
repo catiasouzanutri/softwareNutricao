@@ -11,7 +11,7 @@ Este README é o guia principal para entender o estado do código, executar o ap
 | Etapa 0 — arquitetura | Documentada | Proposta para evoluir o SOMACS para um sistema único com áreas profissional e paciente. |
 | Etapa 1 — interface | Implementada | Navegação, demonstrações visuais e recursos locais existentes foram preservados. Os dados de exemplo são fictícios. |
 | Etapa 2 — contas e permissões | Código preparado | Há telas de acesso, migração PostgreSQL/RLS, cadastro profissional e convite de paciente. Falta configurar um projeto Supabase e validar o fluxo nele. |
-| Etapa 3 — cadastro e prontuário | Funciona no modo local; versão com login preparada | Ficha completa, linha do tempo, documentos, convite e registros LGPD. Falta validar em um projeto Supabase. Veja [`docs/etapa-3.md`](docs/etapa-3.md). |
+| Etapa 3 — cadastro e prontuário | Funciona no modo local e com login, em projeto Supabase real | Ficha completa, linha do tempo, documentos, convite por link (WhatsApp) e registros LGPD. Veja [`docs/etapa-3.md`](docs/etapa-3.md). |
 | Redesign da interface | Pronto | Identidade "Jabuticaba": cores, fontes locais e prato de macros. Veja [`docs/design-system.md`](docs/design-system.md). |
 | Etapa 4 em diante | Não iniciadas | Dietas, agenda e financeiro ainda não foram migrados para um banco compartilhado. |
 | Google Agenda | Integração no código | Lê os próximos 30 dias e cria eventos depois de configurar o OAuth Client ID próprio do SOMACS. |

@@ -57,7 +57,6 @@ export function AuthApplication() {
       const { error } = await supabase.rpc('create_professional_workspace', {
         p_display_name: user.user_metadata.display_name,
         p_phone: user.user_metadata.phone,
-        p_crn: user.user_metadata.crn,
         p_professional_name: user.user_metadata.professional_name,
         p_clinic_name: user.user_metadata.clinic_name,
       })
@@ -105,7 +104,7 @@ export function AuthApplication() {
 
 function AuthScreen({ view, setView, notice, setNotice }: { view: AuthView; setView: (view: AuthView) => void; notice: string; setNotice: (value: string) => void }) {
   const [busy, setBusy] = useState(false)
-  const [fields, setFields] = useState({ email: '', password: '', displayName: '', phone: '', crn: '', professionalName: '', clinicName: '' })
+  const [fields, setFields] = useState({ email: '', password: '', displayName: '', phone: '', professionalName: '', clinicName: '' })
   const update = (key: keyof typeof fields) => (event: React.ChangeEvent<HTMLInputElement>) => setFields((current) => ({ ...current, [key]: event.target.value }))
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +115,7 @@ function AuthScreen({ view, setView, notice, setNotice }: { view: AuthView; setV
       if (view === 'register') {
         const { error } = await supabase.auth.signUp({
           email: fields.email.trim(), password: fields.password,
-          options: { emailRedirectTo: window.location.origin, data: { account_type: 'nutritionist', display_name: fields.displayName.trim(), phone: fields.phone.trim(), crn: fields.crn.trim(), professional_name: fields.professionalName.trim(), clinic_name: fields.clinicName.trim() } },
+          options: { emailRedirectTo: window.location.origin, data: { account_type: 'nutritionist', display_name: fields.displayName.trim(), phone: fields.phone.trim(), professional_name: fields.professionalName.trim(), clinic_name: fields.clinicName.trim() } },
         })
         if (error) throw error
         setNotice('Cadastro iniciado. Abra o link enviado ao seu e-mail para confirmar a conta e concluir a configuração profissional.')
@@ -144,7 +143,6 @@ function AuthScreen({ view, setView, notice, setNotice }: { view: AuthView; setV
       {view === 'register' && <>
         <label>Nome completo<input required autoComplete="name" value={fields.displayName} onChange={update('displayName')} /></label>
         <label>Telefone<input required autoComplete="tel" value={fields.phone} onChange={update('phone')} /></label>
-        <label>CRN<input required value={fields.crn} onChange={update('crn')} /></label>
         <label>Nome profissional<input required value={fields.professionalName} onChange={update('professionalName')} /></label>
         <label>Nome do consultório<input required value={fields.clinicName} onChange={update('clinicName')} /></label>
       </>}
