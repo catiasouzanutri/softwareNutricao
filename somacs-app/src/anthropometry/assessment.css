@@ -18,7 +18,7 @@
 .fold-row output { display: grid; gap: 5px; font-size: 14px; text-align: right; }
 .fold-row output strong { min-height: 44px; font: 700 19px/44px var(--display); }
 .assessment-form .fine-print { margin-top: 10px; }
-.assessment-warning { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--goiaba-polpa); color: var(--goiaba-escuro); font-weight: 500; }
+.assessment-warning { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--alerta-claro); color: var(--alerta); font-weight: 500; }
 .references { margin-top: 14px; font-size: 14px; }
 .assessment-form .references summary { font: 600 14px var(--body); }
 .references li { margin-top: 6px; }

@@ -1,11 +1,11 @@
 {
-  "name": "NutriPulse — gestão nutricional",
-  "short_name": "NutriPulse",
+  "name": "BozzFit — gestão nutricional",
+  "short_name": "BozzFit",
   "description": "Gestão nutricional com áreas para profissional e paciente.",
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F6F6F0",
-  "theme_color": "#FFFFFF",
-  "icons": [{ "src": "/nutripulse-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#F4F7F0",
+  "theme_color": "#5C7A4B",
+  "icons": [{ "src": "/bozzfit-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

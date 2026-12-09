@@ -64,9 +64,10 @@ interface Props {
 
 export function BrandMark() {
   return <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-    <circle cx="20" cy="20" r="20" fill="#fff" />
-    <path d="M20 20V5a15 15 0 0 1 13 22.500Z" fill="var(--protein)" /><path d="m20 20 13 7.500a15 15 0 0 1-26 0Z" fill="var(--fat)" /><path d="M20 20 7 27.500A15 15 0 0 1 20 5Z" fill="var(--carb)" />
-    <path d="M20 5v15l13 7.500M20 20 7 27.500" fill="none" stroke="#fff" strokeWidth="2" />
+    <circle cx="20" cy="20" r="20" fill="#5c7a4b" stroke="#ffffff66" />
+    <path d="M20 13.5c-2.4-2.2-9-2.6-9.6 5.2-.5 7 4.4 13.6 9.6 11 5.2 2.6 10.1-4 9.6-11-.6-7.800-7.200-7.400-9.600-5.200Z" fill="none" stroke="#f2bdb8" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M20.5 11c0-3.600 2.600-5.600 6-5.400 0 3.600-2.600 5.600-6 5.400Z" fill="#f2bdb8" />
+    <path d="M13.500 22h3.500l2-4 2.800 7 2-3h2.700" fill="none" stroke="#fff" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 }
 

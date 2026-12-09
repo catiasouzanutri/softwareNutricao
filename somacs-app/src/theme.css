@@ -4,19 +4,19 @@
   @page { size: A4; margin: 15mm; }
   body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .product-shell { display: none !important; }
-  .print-page { display: block; background: #fff; color: #2a1230; font-family: var(--body); font-size: 10pt; }
-  .print-header { display: flex; align-items: center; justify-content: space-between; padding: 4mm 5mm; border-radius: 2mm; background: #f4b41a; }
+  .print-page { display: block; background: #fff; color: #26361f; font-family: var(--body); font-size: 10pt; }
+  .print-header { display: flex; align-items: center; justify-content: space-between; padding: 4mm 5mm; border-radius: 2mm; background: #a9c48f; }
   .print-header strong { font: 900 17pt var(--display); }
   .print-title { padding: 8mm 0 5mm; }
   .print-title h1 { margin-top: 2mm; font-size: 22pt; }
-  .print-daily-total, .print-observations { padding: 4mm 0; border-top: 1px solid #d3dcc1; }
+  .print-daily-total, .print-observations { padding: 4mm 0; border-top: 1px solid #dce5d3; }
   .print-daily-total h2, .print-observations h2, .print-meal-title h2 { margin-bottom: 1mm; font-size: 13pt; }
-  .print-meal { padding: 5mm 0; border-top: 1.5px solid #2a1230; break-inside: avoid; }
+  .print-meal { padding: 5mm 0; border-top: 1.5px solid #26361f; break-inside: avoid; }
   .print-meal-title { display: flex; align-items: baseline; justify-content: space-between; }
   .print-meal-title time { font: 800 13pt var(--display); }
   .print-meal ul { margin: 1mm 0 0; padding: 0; list-style: none; }
-  .print-meal li { padding: 2mm 0; border-bottom: 1px solid #e9efdc; }
-  .print-meal li p, .print-meal li small { display: block; color: #62566a; font-size: 9pt; }
+  .print-meal li { padding: 2mm 0; border-bottom: 1px solid #e6eedd; }
+  .print-meal li p, .print-meal li small { display: block; color: #586750; font-size: 9pt; }
   .print-meal-total { margin-top: 2mm; font-weight: 600; }
-  .print-disclaimer { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #d3dcc1; color: #62566a; font-size: 9pt; }
+  .print-disclaimer { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #dce5d3; color: #586750; font-size: 9pt; }
 }

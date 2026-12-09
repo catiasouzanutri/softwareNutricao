@@ -50,7 +50,7 @@ export const privacyPurposes: { label: string; basis: LegalBasis }[] = [
 export function whatsappInviteLink(phone: string, patientName: string, link: string) {
   const digits = phone.replace(/\D/g, '')
   const withCountry = digits.length <= 11 ? `55${digits}` : digits
-  const text = `Olá, ${patientName}! Aqui está o link para você acessar o NutriPulse e acompanhar seu atendimento: ${link}\n\nEle vale por 1 hora.`
+  const text = `Olá, ${patientName}! Aqui está o link para você acessar o BozzFit e acompanhar seu atendimento: ${link}\n\nEle vale por 1 hora.`
   return `https://wa.me/${withCountry}?text=${encodeURIComponent(text)}`
 }
 

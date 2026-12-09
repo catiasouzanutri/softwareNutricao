@@ -12,7 +12,7 @@ import { download, exportHtml, exportJson } from './exportPatient'
 import { ageOf, buildTimeline, dayLabel, fieldGroups, fieldValue, patientFields, timelineKinds, whatsappInviteLink, type EntryKind, type PatientActions, type PatientField, type PatientFile, type TimelineKind } from './model'
 import { PrivacySection } from './PrivacySection'
 
-type Section = 'timeline' | 'identity' | 'clinical' | 'measurements' | 'plans' | 'consultations' | 'evolution' | 'diary' | 'goals' | 'documents' | 'privacy'
+type Section = 'training' | 'timeline' | 'identity' | 'clinical' | 'measurements' | 'plans' | 'consultations' | 'evolution' | 'diary' | 'goals' | 'documents' | 'privacy'
 
 interface Props {
   file: PatientFile
@@ -23,6 +23,7 @@ interface Props {
   onChanged?: () => Promise<void>
   /** Editor de dieta do paciente. Sem ele (área com login), os planos ainda não existem. */
   renderDiet?: (patientId: string) => ReactNode
+  renderTraining?: (patientId: string) => ReactNode
 }
 
 const today = { name: 'date', label: 'Data', type: 'date', required: true } as const
@@ -36,7 +37,7 @@ const goalFields: EntryField[] = [{ name: 'title', label: 'Meta', required: true
 const documentFields: EntryField[] = [{ name: 'file', label: 'Arquivo (PDF, JPG, PNG ou WebP, até 10 MB)', type: 'file' }, { name: 'title', label: 'Nome do documento', required: true, placeholder: 'Ex.: hemograma' }, { name: 'kind', label: 'Tipo', type: 'select', options: options(['Exame', 'Laudo', 'Receita', 'Termo assinado', 'Outro']) }, { ...today, label: 'Data do documento' }]
 const documentTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 
-export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, renderDiet }: Props) {
+export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, renderDiet, renderTraining }: Props) {
   const [section, setSection] = useState<Section>(file.plans === null ? 'measurements' : 'plans')
   const [panel, setPanel] = useState<'invite' | 'export' | 'archive' | null>(null)
   const [inviteLink, setInviteLink] = useState<string | null>(null)
@@ -45,7 +46,7 @@ export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onCha
   const { patient } = file
   const archived = Boolean(patient.archivedAt)
   const age = ageOf(patient.birthDate)
-  const mainTabs: { id: Section; label: string }[] = [{ id: 'plans', label: 'Dietas' }, { id: 'measurements', label: 'Avaliações' }, { id: 'evolution', label: 'Gráficos' }]
+  const mainTabs: { id: Section; label: string }[] = [{ id: 'plans', label: 'Dietas' }, { id: 'measurements', label: 'Avaliações' }, { id: 'evolution', label: 'Gráficos' }, ...(renderTraining && !archived ? [{ id: 'training' as const, label: 'Treino' }] : [])]
   const inRecord = !mainTabs.some((tab) => tab.id === section)
   const sections: { id: Section; label: string; count?: number }[] = [
     { id: 'timeline', label: 'Linha do tempo' }, { id: 'identity', label: 'Dados cadastrais' }, { id: 'clinical', label: 'Histórico clínico' },
@@ -134,6 +135,8 @@ export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onCha
           {file.plans === null ? <div className="empty-panel"><p>Os planos ainda não ficam salvos na conta do consultório. Eles entram na etapa de dietas.</p></div> : file.plans.length === 0 ? <div className="empty-panel"><p>Nenhum plano salvo.</p></div>
             : <div className="history-list">{file.plans.map((plan) => { const totals = totalsForFoods(plan.meals.flatMap((meal) => meal.foods)); return <article className="history-card" key={plan.id}><Plate totals={totals} /><div><h4>{plan.name}</h4><p>Versão {plan.versionNumber}, {dayLabel(plan.savedAt)}</p><p>{plan.meals.length} {plan.meals.length === 1 ? 'refeição' : 'refeições'}{totals.availability.calories && `, ${formatNumber(Math.round(totals.calories))} kcal`}</p></div></article> })}</div>}
         </section>)}
+
+        {section === 'training' && renderTraining?.(patient.id)}
 
         {section === 'consultations' && <EntrySection title="Histórico de consultas" addLabel="Registrar consulta" readOnly={archived} count={file.consultations.length} empty="Nenhuma consulta registrada." fields={consultationFields}
           onAdd={(values) => run(() => actions.addEntry('consultations', { id: makeId(), patientId: patient.id, date: values.date, kind: values.kind, notes: values.notes, conduct: values.conduct, nextDate: values.nextDate }), 'Consulta registrada.')}>

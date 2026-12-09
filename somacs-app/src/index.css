@@ -7,36 +7,39 @@
 @font-face { font-family: "Fira Sans"; src: url("./assets/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
 
 :root {
-  --jabuticaba: #3b2842;
-  --jabuticaba-claro: #57405f;
-  --goiaba: #bd4a6c;
-  --goiaba-escuro: #9c3555;
-  --goiaba-polpa: #fbecf0;
-  --maracuja: #f1c565;
-  --maracuja-claro: #fcf0d4;
-  --couve: #4a7c5e;
-  --couve-escuro: #2f5441;
-  --chuchu: #f6f6f0;
-  --chuchu-claro: #f4f6ee;
-  --couve-claro: #e6f0e6;
-  --lilas-claro: #f2ecf4;
+  --jabuticaba: #26361f;
+  --jabuticaba-claro: #3d5333;
+  --goiaba: #557345;
+  --goiaba-escuro: #415a34;
+  --goiaba-polpa: #e8f0e0;
+  --rosa: #f2bdb8;
+  --alerta: #9c3b45;
+  --alerta-claro: #fbeaea;
+  --maracuja: #b9d1a3;
+  --maracuja-claro: #e2edd6;
+  --couve: #5c7a4b;
+  --couve-escuro: #344b2a;
+  --chuchu: #f4f7f0;
+  --chuchu-claro: #eef3e8;
+  --couve-claro: #e0ebd5;
+  --lilas-claro: #e6eedd;
 
   --page: var(--chuchu);
   --surface: #fff;
-  --line: #e7e6dd;
-  --field-line: #948d99;
+  --line: #dce5d3;
+  --field-line: #849278;
   --text: var(--jabuticaba);
-  --muted: #6b6072;
+  --muted: #586750;
 
   --radius-s: 12px;
   --radius: 20px;
-  --shadow: 0 1px 2px #3b28420a, 0 8px 24px -12px #3b28421f;
-  --shadow-float: 0 12px 36px -10px #3b284238;
+  --shadow: 0 1px 2px #26361f0a, 0 8px 24px -12px #26361f1f;
+  --shadow-float: 0 12px 36px -10px #26361f38;
 
   /* Cada macro tem sempre a mesma cor, em qualquer tela. */
-  --protein: var(--goiaba);
-  --carb: var(--maracuja);
-  --fat: var(--couve);
+  --protein: #3f5a32;
+  --carb: #a9c48f;
+  --fat: #e9afa9;
 
   --display: "Bitter", Rockwell, Georgia, serif;
   --body: "Fira Sans", "Gill Sans", "Trebuchet MS", sans-serif;
@@ -71,13 +74,13 @@ input, select, textarea {
 textarea { line-height: 1.5; resize: vertical; }
 select {
   padding-right: 34px; appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233b2842' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2326361f' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
   background-position: right 12px center; background-repeat: no-repeat; background-size: 11px;
 }
-input::placeholder, textarea::placeholder { color: #776c7d; opacity: 1; }
+input::placeholder, textarea::placeholder { color: #6b7862; opacity: 1; }
 input, select, textarea { transition: border-color .18s, box-shadow .18s; }
 input:hover, select:hover, textarea:hover { border-color: var(--jabuticaba-claro); }
-input:focus, select:focus, textarea:focus { border-color: var(--goiaba); outline: 3px solid #bd4a6c33; outline-offset: 0; }
+input:focus, select:focus, textarea:focus { border-color: var(--goiaba); outline: 3px solid #55734533; outline-offset: 0; }
 input[type=checkbox] { width: 20px; min-height: 20px; flex: 0 0 20px; padding: 0; accent-color: var(--goiaba); }
 input[type=number] { appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }

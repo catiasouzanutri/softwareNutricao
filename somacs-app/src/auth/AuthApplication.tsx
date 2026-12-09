@@ -96,7 +96,7 @@ export function AuthApplication() {
     }
   }
 
-  if (!supabase) return <div className="auth-message"><h1>Configuração pendente</h1><p>Para ativar as contas da Etapa 2, configure a URL e a chave pública do projeto Supabase no arquivo <code>.env.local</code>.</p><p>Enquanto isso, o SOMACS continua abrindo no modo local da Etapa 1.</p></div>
+  if (!supabase) return <div className="auth-message"><h1>Configuração pendente</h1><p>Para ativar as contas da Etapa 2, configure a URL e a chave pública do projeto Supabase no arquivo <code>.env.local</code>.</p><p>Enquanto isso, o BozzFit continua abrindo no modo local da Etapa 1.</p></div>
   if (loading) return <div className="auth-message" role="status">Carregando sua sessão…</div>
   if (!session || view === 'reset') return <AuthScreen view={view} setView={setView} notice={notice} setNotice={setNotice} />
   return <AccountHome user={session.user} profile={profile} memberships={memberships} patientGrants={patientGrants} notice={notice} mustSetPassword={mustSetPassword} onPasswordSaved={() => setMustSetPassword(false)} onRefresh={() => loadAccount(session.user)} />
@@ -137,8 +137,8 @@ function AuthScreen({ view, setView, notice, setNotice }: { view: AuthView; setV
     finally { setBusy(false) }
   }
 
-  const title = view === 'register' ? 'Criar conta profissional' : view === 'forgot' ? 'Recuperar senha' : view === 'reset' ? 'Definir nova senha' : 'Entrar no SOMACS'
-  return <main className="auth-page"><div className="auth-side"><BrandMark /></div><section className="auth-card"><div className="auth-brand">SOMACS<span>.</span></div><h1>{title}</h1><p className="auth-intro">Sua conta e seus vínculos determinam quais informações você pode acessar.</p>
+  const title = view === 'register' ? 'Criar conta profissional' : view === 'forgot' ? 'Recuperar senha' : view === 'reset' ? 'Definir nova senha' : 'Entrar no BozzFit'
+  return <main className="auth-page"><div className="auth-side"><BrandMark /></div><section className="auth-card"><div className="auth-brand">BozzFit<span>.</span></div><h1>{title}</h1><p className="auth-intro">Sua conta e seus vínculos determinam quais informações você pode acessar.</p>
     <form className="auth-form" onSubmit={submit}>
       {view === 'register' && <>
         <label>Nome completo<input required autoComplete="name" value={fields.displayName} onChange={update('displayName')} /></label>
@@ -152,7 +152,7 @@ function AuthScreen({ view, setView, notice, setNotice }: { view: AuthView; setV
     </form>
     {notice && <p className="auth-notice" role="status">{notice}</p>}
     <div className="auth-links">{view === 'login' && <><button onClick={() => setView('forgot')}>Esqueci minha senha</button><button onClick={() => setView('register')}>Criar conta profissional</button></>}{view !== 'login' && view !== 'reset' && <button onClick={() => setView('login')}>Voltar para entrar</button>}{view === 'reset' && <button onClick={() => setView('login')}>Voltar para entrar</button>}</div>
-    <p className="auth-footnote">Pacientes acessam o SOMACS por convite enviado pelo consultório.</p>
+    <p className="auth-footnote">Pacientes acessam o BozzFit por convite enviado pelo consultório.</p>
   </section></main>
 }
 
@@ -174,7 +174,7 @@ function AccountHome({ user, profile, memberships, patientGrants, notice, mustSe
   }
   async function signOut() { if (supabase) await supabase.auth.signOut() }
   const shown = message || notice
-  return <main className="account-page"><header className="account-header"><div className="auth-brand">SOMACS<span>.</span></div><button className="auth-secondary" onClick={() => void signOut()}>Sair</button></header>
+  return <main className="account-page"><header className="account-header"><div className="auth-brand">BozzFit<span>.</span></div><button className="auth-secondary" onClick={() => void signOut()}>Sair</button></header>
     {clinicId && !mustSetPassword ? <div className="clinic-workspace">
       <div className="content-heading"><div><h1>Pacientes</h1><p>{clinical.find((item) => item.clinic_id === clinicId)?.clinics.name}</p></div>{clinical.length > 1 && <label>Consultório<select value={clinicId} onChange={(event) => setChosenClinicId(event.target.value)}>{clinical.map((item) => <option key={item.clinic_id} value={item.clinic_id}>{item.clinics.name}</option>)}</select></label>}</div>
       <ClinicPatients key={clinicId} clinicId={clinicId} onNotice={setMessage} />

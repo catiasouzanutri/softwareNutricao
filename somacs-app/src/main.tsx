@@ -9,7 +9,7 @@ const supabaseConfigured = Boolean(import.meta.env.VITE_SUPABASE_URL && import.m
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
-      console.error('Não foi possível ativar o modo instalável do SOMACS.', error)
+      console.error('Não foi possível ativar o modo instalável do BozzFit.', error)
     })
   })
 }

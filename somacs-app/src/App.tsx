@@ -153,7 +153,7 @@ function App() {
     const file = new Blob([makeBackup(data, files)], { type: 'application/json' })
     const url = URL.createObjectURL(file)
     const link = document.createElement('a')
-    link.href = url; link.download = `somacs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click()
+    link.href = url; link.download = `bozzfit-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     setNotice('Backup JSON exportado.')
   }
@@ -187,8 +187,8 @@ function App() {
     if (!file) return
     const text = await file.text()
     const imported = parseBackup(text)
-    if (!imported) { setNotice('Esse arquivo não parece ser um backup válido do SOMACS.'); return }
-    if (!window.confirm('Importar este backup vai substituir os dados atuais do SOMACS neste aparelho. Continuar?')) return
+    if (!imported) { setNotice('Esse arquivo não parece ser um backup válido do BozzFit.'); return }
+    if (!window.confirm('Importar este backup vai substituir os dados atuais do BozzFit neste aparelho. Continuar?')) return
     let filesRestored = true
     try { await restoreFiles(text, imported.documents.map((item) => item.id)) } catch { filesRestored = false }
     setOpenPatientId(null); setData(imported); setSection('patients'); setMode('nutrition'); setNotice(filesRestored ? 'Backup importado neste aparelho.' : 'Backup importado, mas alguns documentos anexados não couberam neste navegador.')
@@ -206,7 +206,7 @@ function App() {
 
   function renderProfessionalContent() {
     switch (section) {
-      case 'patients': return <PatientsModule key={patientFormRequest} startWithForm={patientFormRequest > 0} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} />
+      case 'patients': return <PatientsModule key={patientFormRequest} startWithForm={patientFormRequest > 0} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} renderTraining={(id) => <ProgressHub key={id} screen="training" data={data} patientId={id} onData={setData} />} />
       case 'evaluations': return <div className="stack">
         <div className="section-bar">
           <Tabs label="Avaliações" items={evaluationTabs} value={evaluationTab} onChange={setEvaluationTab} />

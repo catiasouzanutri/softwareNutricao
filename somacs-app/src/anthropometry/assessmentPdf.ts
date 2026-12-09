@@ -8,8 +8,8 @@ import { findProtocol } from './protocols'
 const WIDTH = 1240
 const HEIGHT = 1754
 const MARGIN = 80
-const INK = '#3b2842'
-const MUTED = '#6b6072'
+const INK = '#26361f'
+const MUTED = '#586750'
 
 export function makeAssessmentPdf(patient: Patient, { first, previous, current, range }: Selection) {
   const pages: Uint8Array[] = []
@@ -21,7 +21,7 @@ export function makeAssessmentPdf(patient: Patient, { first, previous, current, 
     canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = HEIGHT
     ctx = canvas.getContext('2d')!
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, WIDTH, HEIGHT)
-    ctx.fillStyle = '#f1c565'; ctx.fillRect(MARGIN, 70, 10, 70)
+    ctx.fillStyle = '#a9c48f'; ctx.fillRect(MARGIN, 70, 10, 70)
     ctx.fillStyle = INK; font(40, true); ctx.fillText('Avaliação antropométrica', MARGIN + 30, 105)
     ctx.fillStyle = MUTED; font(22); ctx.fillText(patient.name, MARGIN + 30, 138)
     y = 200
@@ -55,7 +55,7 @@ export function makeAssessmentPdf(patient: Patient, { first, previous, current, 
     name.forEach((line, index) => ctx.fillText(line, MARGIN, y + index * 26))
     cells.slice(1).forEach((value, index) => ctx.fillText(value, columns[index + 1], y))
     y += height
-    ctx.fillStyle = '#e7e6dd'; ctx.fillRect(MARGIN, y - 28, WIDTH - MARGIN * 2, 1)
+    ctx.fillStyle = '#dce5d3'; ctx.fillRect(MARGIN, y - 28, WIDTH - MARGIN * 2, 1)
   }
   const value = (metric: Metric, entry: typeof current | undefined) => { const v = entry ? metric.get(entry) : null; return v === null ? '—' : withUnit(v, metric.unit) }
   text('Comparação', 28, { bold: true, gap: 16 })
@@ -86,7 +86,7 @@ export function makeAssessmentPdf(patient: Patient, { first, previous, current, 
     const step = Math.ceil(points.length / 7)
     points.forEach((point, index) => {
       const p = at(index)
-      ctx.fillStyle = '#f1c565'; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+      ctx.fillStyle = '#a9c48f'; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
       if (index % step && index !== points.length - 1) return
       ctx.textAlign = 'center'; font(17, true); ctx.fillStyle = INK; ctx.fillText(withUnit(point.v, ''), p.x, p.y - 15)
       font(15); ctx.fillStyle = MUTED; ctx.fillText(point.date, p.x, top + height + 34); ctx.textAlign = 'left'

@@ -14,12 +14,22 @@
 .nutrient-protein input { border-bottom-color: var(--protein); }
 .nutrient-carbohydrates input { border-bottom-color: var(--carb); }
 .nutrient-fat input { border-bottom-color: var(--fat); }
-.food-extra-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.food-extra-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.food-search { position: relative; display: grid; gap: 6px; }
+.food-search-box { display: flex; gap: 6px; }
+.food-search-box input { min-width: 0; flex: 1; }
+.food-search-toggle { display: grid; width: 48px; flex: none; place-items: center; border: 1px solid var(--field-line); border-radius: var(--radius-s); background: #fff; color: var(--text); cursor: pointer; }
+.food-search-popup { position: absolute; z-index: 20; top: 100%; right: 0; left: 0; margin-top: 4px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-s); background: #fff; box-shadow: var(--shadow-float); }
+.food-search-popup p { margin: 0; padding: 8px 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.food-search-popup ul { max-height: min(320px, 45vh); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.food-search-popup li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 14px; cursor: pointer; }
+.food-search-popup li:hover, .food-search-popup li[aria-selected=true] { background: var(--couve-claro); }
+.food-search-popup li small { flex: none; color: var(--muted); }
 .food-note { color: var(--muted); font-size: 14px; }
 .meal-card > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; }
 .meal-card > footer p { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; }
 .meal-card > footer strong { font-weight: 600; }
-.add-meal { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed #3b284255; border-radius: var(--radius); font: 700 17px var(--display); }
+.add-meal { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed #26361f55; border-radius: var(--radius); font: 700 17px var(--display); }
 .add-meal:hover { border-style: solid; background: #fff; }
 .plan-summary { position: sticky; top: 24px; display: grid; gap: 18px; padding: 22px; border-radius: var(--radius); }
 .plan-summary-copy { display: grid; gap: 14px; }
@@ -124,7 +134,7 @@
 .google-calendar-privacy, .google-calendar-footnote { color: var(--muted); font-size: 14px; }
 .google-calendar-message { display: flex; gap: 10px; padding: 14px 18px; border-radius: var(--radius-s); font-weight: 500; }
 .google-calendar-message svg { flex: none; margin-top: 4px; }
-.google-calendar-message.is-error { background: var(--goiaba-polpa); color: var(--goiaba-escuro); }
+.google-calendar-message.is-error { background: var(--alerta-claro); color: var(--alerta); }
 .google-calendar-message.is-success { background: #fff; color: var(--couve); }
 .google-calendar-events { display: grid; gap: 18px; }
 .google-calendar-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }

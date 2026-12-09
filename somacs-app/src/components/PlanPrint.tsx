@@ -9,7 +9,7 @@ export function PlanPrint({ patient, plan }: Props) {
   const versionLabel = 'versionNumber' in plan ? `Versão ${plan.versionNumber}` : 'Rascunho'
   const total = totalsForFoods(plan.meals.flatMap((meal) => meal.foods))
   return <article className="print-page">
-    <header className="print-header"><strong>SOMACS</strong><span>PLANO ALIMENTAR</span></header>
+    <header className="print-header"><strong>BozzFit</strong><span>PLANO ALIMENTAR</span></header>
     <div className="print-title"><p>{patient.name} · {versionLabel} · {formatDate(savedAt)}</p><h1>{plan.name || 'Plano alimentar'}</h1></div>
     <section className="print-daily-total"><h2>Totais registrados no dia</h2><p>{nutrientLine(total)}</p>{plan.proteinTarget && <p>Meta de proteína: {plan.proteinTarget} g</p>}</section>
     {plan.observations && <section className="print-observations"><h2>Observações do plano</h2><p>{plan.observations}</p></section>}
