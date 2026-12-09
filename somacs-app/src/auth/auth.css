@@ -1,36 +1,34 @@
 /* Entrada, cadastro e conta. */
 .auth-page { display: grid; min-height: 100vh; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); background: #fff; }
-.auth-side { position: relative; overflow: hidden; background: var(--maracuja); }
+.auth-side { position: relative; overflow: hidden; background: linear-gradient(150deg, #fdf6e3, var(--maracuja-claro)); }
 .auth-side .brand-mark { position: absolute; top: 50%; right: 12%; width: min(52vw, 86vh); height: auto; transform: translateY(-50%); }
 .auth-card { width: min(100%, 520px); align-self: center; padding: 40px clamp(20px, 5vw, 64px); }
 .auth-brand { font: 900 24px/1 var(--display); }
 .auth-brand span { color: var(--goiaba); }
-.auth-card h1, .account-card h1, .auth-message h1 { margin-top: 28px; font-size: clamp(29px, 4vw, 38px); font-weight: 900; }
+.auth-card h1, .account-card h1, .auth-message h1 { margin-top: 28px; font-size: clamp(27px, 3.4vw, 34px); font-weight: 700; }
 .account-card h1 { margin-top: 0; overflow-wrap: anywhere; }
 .auth-intro { margin: 10px 0 24px; color: var(--muted); }
 .auth-form { display: grid; gap: 16px; }
-.auth-primary, .auth-secondary { min-height: 46px; padding: 8px 20px; border: 1.5px solid transparent; border-radius: 6px; font-weight: 600; }
+.auth-primary, .auth-secondary { min-height: 46px; padding: 8px 20px; border: 1px solid transparent; border-radius: 999px; font-weight: 600; }
 .auth-primary { background: var(--goiaba); color: #fff; }
 .auth-primary:hover:not(:disabled) { background: var(--goiaba-escuro); }
 .auth-primary:disabled { opacity: .55; cursor: wait; }
-.auth-secondary { border-color: var(--jabuticaba); background: #fff; }
+.auth-secondary { border-color: #3b284233; background: #fff; }
 .auth-secondary:hover { background: var(--maracuja-claro); }
 .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 18px; }
 .auth-links button { min-height: 36px; color: var(--goiaba-escuro); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.auth-notice { margin: 16px 0; padding: 12px 16px; border-radius: 6px; background: var(--maracuja-claro); }
+.auth-notice { margin: 16px 0; padding: 12px 16px; border-radius: var(--radius-s); background: var(--maracuja-claro); }
 .auth-footnote { margin-top: 24px; color: var(--muted); font-size: 14px; }
 .auth-message { display: grid; min-height: 100vh; place-content: center; gap: 12px; padding: 24px; }
 .auth-message p { max-width: 60ch; }
 .account-page { min-height: 100vh; padding: 0 16px 40px; }
-.account-header { display: flex; align-items: center; justify-content: space-between; margin: 0 -16px 32px; padding: 14px clamp(16px, 4vw, 48px); background: var(--jabuticaba); color: #fff; }
-.account-header .auth-brand span { color: var(--maracuja); }
-.account-header .auth-secondary { color: var(--jabuticaba); }
-.account-card { width: min(100%, 680px); margin: 0 auto; padding: clamp(20px, 5vw, 40px); border-radius: 10px; background: #fff; }
+.account-header { display: flex; align-items: center; justify-content: space-between; margin: 0 -16px 32px; padding: 14px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line); background: #fff; }
+.account-card { width: min(100%, 680px); margin: 0 auto; padding: clamp(20px, 5vw, 40px); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
 .account-card h2 { margin: 26px 0 10px; font-size: 22px; }
 .account-list { margin: 0; padding: 0; list-style: none; }
 .account-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .account-list span { color: var(--muted); }
-.invite-form { margin-top: 26px; padding-top: 24px; border-top: 2px solid var(--jabuticaba); }
+.invite-form { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
 .invite-form h2 { margin: 0; }
 .account-empty .auth-secondary { margin-top: 14px; }
 @media (max-width: 860px) {

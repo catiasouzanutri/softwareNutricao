@@ -9,6 +9,11 @@ Identidade visual do NutriPulse, aplicada a todo o app (área profissional, áre
 - Celular primeiro: barra de navegação inferior, sem botão flutuante; testado de 320 px a 1440 px.
 - Respeita `prefers-reduced-motion`.
 
+## Visual suave
+- Superfícies claras e tons pastel; cor forte só em ações principais e nos macros.
+- Cantos (`--radius`, `--radius-s`), sombras (`--shadow`, `--shadow-float`) vêm dos tokens em `index.css`.
+- Botões e abas em cápsula; títulos com peso 700.
+
 ## Tipografia
 - **Bitter** (títulos) e **Fira Sans** (texto), ambas OFL, hospedadas localmente em `somacs-app/src/assets/fonts/` (woff2). Nada é carregado de CDN.
 

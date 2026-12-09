@@ -5,7 +5,7 @@
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#E9EFDC",
-  "theme_color": "#2A1230",
+  "background_color": "#F6F6F0",
+  "theme_color": "#FFFFFF",
   "icons": [{ "src": "/nutripulse-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

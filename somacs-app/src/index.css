@@ -7,24 +7,31 @@
 @font-face { font-family: "Fira Sans"; src: url("./assets/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
 
 :root {
-  --jabuticaba: #2a1230;
-  --jabuticaba-claro: #4a2753;
-  --goiaba: #cf2a56;
-  --goiaba-escuro: #ab1d43;
-  --goiaba-polpa: #fbe3e8;
-  --maracuja: #f4b41a;
-  --maracuja-claro: #fde9b4;
-  --couve: #2c7548;
-  --couve-escuro: #17422c;
-  --chuchu: #e9efdc;
-  --chuchu-claro: #f5f8ee;
+  --jabuticaba: #3b2842;
+  --jabuticaba-claro: #57405f;
+  --goiaba: #bd4a6c;
+  --goiaba-escuro: #9c3555;
+  --goiaba-polpa: #fbecf0;
+  --maracuja: #f1c565;
+  --maracuja-claro: #fcf0d4;
+  --couve: #4a7c5e;
+  --couve-escuro: #2f5441;
+  --chuchu: #f6f6f0;
+  --chuchu-claro: #f4f6ee;
+  --couve-claro: #e6f0e6;
+  --lilas-claro: #f2ecf4;
 
   --page: var(--chuchu);
   --surface: #fff;
-  --line: #d3dcc1;
-  --field-line: #8f8794;
+  --line: #e7e6dd;
+  --field-line: #948d99;
   --text: var(--jabuticaba);
-  --muted: #62566a;
+  --muted: #6b6072;
+
+  --radius-s: 12px;
+  --radius: 20px;
+  --shadow: 0 1px 2px #3b28420a, 0 8px 24px -12px #3b28421f;
+  --shadow-float: 0 12px 36px -10px #3b284238;
 
   /* Cada macro tem sempre a mesma cor, em qualquer tela. */
   --protein: var(--goiaba);
@@ -47,29 +54,30 @@
 * { box-sizing: border-box; }
 html, body, #root { min-width: 320px; min-height: 100%; margin: 0; }
 body { min-height: 100vh; background: var(--page); color: var(--text); }
-h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: 800; letter-spacing: -.015em; line-height: 1.15; text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; text-wrap: balance; }
 p { margin: 0; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: not-allowed; }
 a { color: inherit; }
 ::selection { background: var(--maracuja); color: var(--jabuticaba); }
-:focus-visible { outline: 3px solid var(--goiaba); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--goiaba); outline-offset: 2px; }
 
 input, select, textarea {
   width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px;
-  border: 1.5px solid var(--field-line); border-radius: 6px;
+  border: 1px solid var(--field-line); border-radius: var(--radius-s);
   background-color: #fff; color: var(--text); font-size: 16px; font-weight: 400;
 }
 textarea { line-height: 1.5; resize: vertical; }
 select {
   padding-right: 34px; appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232a1230' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233b2842' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
   background-position: right 12px center; background-repeat: no-repeat; background-size: 11px;
 }
 input::placeholder, textarea::placeholder { color: #776c7d; opacity: 1; }
-input:hover, select:hover, textarea:hover { border-color: var(--jabuticaba); }
-input:focus, select:focus, textarea:focus { border-color: var(--goiaba); outline: 3px solid #cf2a5633; outline-offset: 0; }
+input, select, textarea { transition: border-color .18s, box-shadow .18s; }
+input:hover, select:hover, textarea:hover { border-color: var(--jabuticaba-claro); }
+input:focus, select:focus, textarea:focus { border-color: var(--goiaba); outline: 3px solid #bd4a6c33; outline-offset: 0; }
 input[type=checkbox] { width: 20px; min-height: 20px; flex: 0 0 20px; padding: 0; accent-color: var(--goiaba); }
 input[type=number] { appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }

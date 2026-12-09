@@ -1,18 +1,16 @@
 /* Editor de dieta */
 .plan-editor { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 24px; }
 .plan-basics { display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: end; gap: 14px 16px; }
-.meal-card { border-radius: 10px; background: #fff; }
-.meal-card > header { display: grid; grid-template-columns: 122px minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 18px 20px; border-radius: 10px 10px 0 0; background: var(--jabuticaba); color: #fff; }
+.meal-card { border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+.meal-card > header { display: grid; grid-template-columns: 122px minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 18px 20px; border-radius: var(--radius) var(--radius) 0 0; background: var(--lilas-claro); }
 .meal-card > header input { border-color: transparent; }
-.meal-card > header .meal-name { font: 800 18px/1.3 var(--display); }
-.meal-card > header .icon-action { color: #fff; }
-.meal-card > header .icon-action:hover { background: #ffffff26; }
-.meal-card > header :focus-visible { outline-color: var(--maracuja); }
+.meal-card > header .meal-name { font: 700 18px/1.3 var(--display); }
+.meal-card > header .icon-action:hover { background: #fff; color: var(--goiaba-escuro); }
 .meal-actions { display: flex; }
 .food-row { display: grid; gap: 12px; margin: 0 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .food-main-fields { display: grid; grid-template-columns: minmax(0, 1fr) 100px 150px auto; align-items: end; gap: 10px; }
 .nutrient-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.nutrient-grid input { border-bottom-width: 5px; }
+.nutrient-grid input { border-bottom-width: 3px; }
 .nutrient-protein input { border-bottom-color: var(--protein); }
 .nutrient-carbohydrates input { border-bottom-color: var(--carb); }
 .nutrient-fat input { border-bottom-color: var(--fat); }
@@ -21,9 +19,9 @@
 .meal-card > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; }
 .meal-card > footer p { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; }
 .meal-card > footer strong { font-weight: 600; }
-.add-meal { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 10px; border: 2px dashed var(--jabuticaba); border-radius: 10px; font: 800 18px var(--display); }
+.add-meal { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed #3b284255; border-radius: var(--radius); font: 700 17px var(--display); }
 .add-meal:hover { border-style: solid; background: #fff; }
-.plan-summary { position: sticky; top: 24px; display: grid; gap: 18px; padding: 22px; border-radius: 10px; }
+.plan-summary { position: sticky; top: 24px; display: grid; gap: 18px; padding: 22px; border-radius: var(--radius); }
 .plan-summary-copy { display: grid; gap: 14px; }
 .plan-summary .macro-legend { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .plan-summary .macro-legend > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
@@ -39,20 +37,20 @@
 
 /* Versões salvas */
 .history-list { display: grid; gap: 12px; }
-.history-card { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 16px 22px 16px 16px; border-radius: 10px; background: #fff; }
-.history-card .plate { padding: 4px; border-radius: 50%; background: var(--maracuja); }
+.history-card { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 16px 22px 16px 16px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+.history-card .plate { padding: 4px; border-radius: 50%; background: var(--maracuja-claro); }
 .history-card .plate text { display: none; }
 .history-card h2 { margin-bottom: 4px; font-size: 20px; overflow-wrap: anywhere; }
 .history-card p + p { color: var(--muted); font-size: 15px; }
 
 /* Minha dieta */
-.patient-observations { padding: 20px 24px; border-radius: 10px; background: #fff; }
+.patient-observations { padding: 20px 24px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
 .patient-observations h2 { margin-bottom: 6px; font-size: 20px; }
 .patient-observations p { max-width: 72ch; white-space: pre-line; }
 .patient-meals { display: grid; }
 .patient-meal { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; }
-.patient-meal > time { padding-top: 20px; font: 900 25px/1.2 var(--display); }
-.patient-meal > div { margin-bottom: 14px; padding: 20px 24px; border-radius: 10px; background: #fff; }
+.patient-meal > time { padding-top: 20px; font: 700 23px/1.2 var(--display); }
+.patient-meal > div { margin-bottom: 14px; padding: 20px 24px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
 .patient-meal h2 { font-size: 22px; }
 .patient-meal ul { margin: 8px 0 0; padding: 0; list-style: none; }
 .patient-meal li { padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -86,7 +84,7 @@
 .photo-interval { margin-top: 16px; font-weight: 500; }
 .photo-comparison, .patient-photo-comparison { display: grid; max-width: 640px; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
 .photo-comparison figure, .patient-photo-comparison figure { margin: 0; }
-.photo-comparison img, .patient-photo-comparison img { width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; object-fit: cover; }
+.photo-comparison img, .patient-photo-comparison img { width: 100%; aspect-ratio: 3 / 4; border-radius: var(--radius-s); object-fit: cover; }
 .photo-comparison figcaption, .patient-photo-comparison figcaption { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
 .review-card { display: grid; gap: 8px; }
 .review-card h3 { margin-top: 4px; font-size: 17px; }
@@ -94,24 +92,24 @@
 .review-card small { color: var(--muted); font-size: 14px; }
 .review-heading { display: flex; justify-content: space-between; gap: 12px; }
 .review-heading strong { font: 800 19px var(--display); }
-.patient-progress > .weight-chart { margin: 0; padding: 22px; border-radius: 10px; background: #fff; }
+.patient-progress > .weight-chart { margin: 0; padding: 22px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
 .patient-progress-grid { display: grid; gap: 12px; }
-.patient-progress-card { border-radius: 10px; background: #fff; }
-.patient-progress-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-radius: 10px; text-align: left; }
+.patient-progress-card { border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+.patient-progress-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-radius: var(--radius); text-align: left; }
 .patient-progress-toggle > span:first-child { display: grid; gap: 2px; }
 .patient-progress-toggle strong { font: 800 20px/1.3 var(--display); }
 .patient-progress-toggle small { color: var(--muted); font-size: 15px; }
-.patient-progress-chevron { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; background: var(--maracuja); font-size: 24px; line-height: 1; }
+.patient-progress-chevron { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; background: var(--maracuja-claro); font-size: 24px; line-height: 1; }
 .patient-progress-content { padding: 0 22px 22px; }
 
 /* Agenda */
 .google-calendar-page { display: grid; max-width: 860px; gap: 18px; }
-.google-calendar-connection { display: flex; align-items: center; gap: 18px; background: var(--couve); color: #fff; }
+.google-calendar-connection { display: flex; align-items: center; gap: 18px; background: var(--couve-claro); color: var(--couve-escuro); }
 .google-calendar-icon svg { width: 34px; height: 34px; }
 .google-calendar-connection-copy { flex: 1; }
 .google-calendar-connection-copy p { margin-top: 4px; }
 .google-calendar-connected { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.google-calendar-connected span { width: 10px; height: 10px; border-radius: 50%; background: var(--maracuja); }
+.google-calendar-connected span { width: 10px; height: 10px; border-radius: 50%; background: var(--couve); }
 .google-calendar-setup { display: flex; gap: 16px; }
 .google-calendar-setup-icon { flex: none; color: var(--goiaba); }
 .google-calendar-setup h3 { font-size: 20px; }
@@ -124,7 +122,7 @@
 .google-calendar-form h3 { font-size: 21px; }
 .google-calendar-form-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
 .google-calendar-privacy, .google-calendar-footnote { color: var(--muted); font-size: 14px; }
-.google-calendar-message { display: flex; gap: 10px; padding: 14px 18px; border-radius: 8px; font-weight: 500; }
+.google-calendar-message { display: flex; gap: 10px; padding: 14px 18px; border-radius: var(--radius-s); font-weight: 500; }
 .google-calendar-message svg { flex: none; margin-top: 4px; }
 .google-calendar-message.is-error { background: var(--goiaba-polpa); color: var(--goiaba-escuro); }
 .google-calendar-message.is-success { background: #fff; color: var(--couve); }
@@ -133,7 +131,7 @@
 .google-calendar-section-heading h2 { font-size: 25px; }
 .google-calendar-day > h3 { margin-bottom: 8px; font-size: 18px; }
 .google-calendar-day > h3::first-letter { text-transform: uppercase; }
-.google-calendar-day-events { display: grid; overflow: hidden; border-radius: 10px; }
+.google-calendar-day-events { display: grid; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow); }
 .google-calendar-event { display: flex; align-items: center; gap: 18px; padding: 14px 18px; border-radius: 0; }
 .google-calendar-event + .google-calendar-event { border-top: 1px solid var(--line); }
 .google-calendar-event > time { min-width: 112px; font: 800 17px var(--display); }
