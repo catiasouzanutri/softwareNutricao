@@ -76,12 +76,12 @@ export function makePlanPdf(patient: Patient, plan: PlanDraft | PlanVersion) {
     canvas.height = height
     ctx = canvas.getContext('2d')!
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height)
-    ctx.fillStyle = '#a9c48f'; ctx.fillRect(margin, 84, 12, 94)
-    ctx.fillStyle = '#26361f'; ctx.font = 'bold 48px Arial'; ctx.fillText('BozzFit', margin + 34, 130)
-    ctx.fillStyle = '#586750'; ctx.font = '22px Arial'; ctx.fillText('PLANO ALIMENTAR', margin + 34, 164)
-    ctx.fillStyle = '#a9c48f'; ctx.fillRect(margin, 202, width - margin * 2, 3)
+    ctx.fillStyle = '#7fc4a3'; ctx.fillRect(margin, 84, 12, 94)
+    ctx.fillStyle = '#1c2a24'; ctx.font = 'bold 48px Arial'; ctx.fillText('BozzFit', margin + 34, 130)
+    ctx.fillStyle = '#5b6b64'; ctx.font = '22px Arial'; ctx.fillText('PLANO ALIMENTAR', margin + 34, 164)
+    ctx.fillStyle = '#7fc4a3'; ctx.fillRect(margin, 202, width - margin * 2, 3)
     y = 258
-    if (pages.length) { ctx.fillStyle = '#586750'; ctx.font = '18px Arial'; ctx.fillText(`${patient.name} · ${plan.name || 'Plano alimentar'} (continuação)`, margin, y); y += 48 }
+    if (pages.length) { ctx.fillStyle = '#5b6b64'; ctx.font = '18px Arial'; ctx.fillText(`${patient.name} · ${plan.name || 'Plano alimentar'} (continuação)`, margin, y); y += 48 }
   }
 
   function savePage() {
@@ -99,7 +99,7 @@ export function makePlanPdf(patient: Patient, plan: PlanDraft | PlanVersion) {
     const lines = wrap(ctx, text, width - margin * 2 - (options.indent ?? 0))
     for (const line of lines) {
       ensureSpace(1, size * 1.45)
-      ctx.font = `${options.bold ? 'bold ' : ''}${size}px Arial`; ctx.fillStyle = options.color ?? '#26361f'
+      ctx.font = `${options.bold ? 'bold ' : ''}${size}px Arial`; ctx.fillStyle = options.color ?? '#1c2a24'
       ctx.fillText(line, x, y); y += size * 1.45
     }
     y += options.gap ?? 5
@@ -107,29 +107,29 @@ export function makePlanPdf(patient: Patient, plan: PlanDraft | PlanVersion) {
 
   newPage()
   paragraph(plan.name || 'Plano alimentar', { size: 43, bold: true, gap: 5 })
-  paragraph(`${patient.name} · ${'versionNumber' in plan ? `Versão ${plan.versionNumber}` : 'Rascunho'} · ${formatDate(new Date().toISOString())}`, { size: 22, color: '#586750', gap: 25 })
+  paragraph(`${patient.name} · ${'versionNumber' in plan ? `Versão ${plan.versionNumber}` : 'Rascunho'} · ${formatDate(new Date().toISOString())}`, { size: 22, color: '#5b6b64', gap: 25 })
   const meals = [...plan.meals].sort((a,b) => (a.time || '99:99').localeCompare(b.time || '99:99'))
   const dayTotals = totalsForFoods(meals.flatMap((meal) => meal.foods))
-  paragraph('RESUMO DO DIA', { size: 22, bold: true, color: '#415a34', gap: 5 })
+  paragraph('RESUMO DO DIA', { size: 22, bold: true, color: '#125c3e', gap: 5 })
   paragraph(nutrientLine(dayTotals), { size: 24, gap: 16 })
-  if (plan.proteinTarget) paragraph(`Meta de proteína registrada: ${plan.proteinTarget} g`, { size: 23, color: '#415a34', gap: 14 })
-  if (plan.observations.trim()) { paragraph('Observações', { size: 27, bold: true, color: '#415a34' }); paragraph(plan.observations, { size: 23, gap: 16 }) }
+  if (plan.proteinTarget) paragraph(`Meta de proteína registrada: ${plan.proteinTarget} g`, { size: 23, color: '#125c3e', gap: 14 })
+  if (plan.observations.trim()) { paragraph('Observações', { size: 27, bold: true, color: '#125c3e' }); paragraph(plan.observations, { size: 23, gap: 16 }) }
   if (!meals.length) paragraph('Nenhuma refeição adicionada.', { size: 23 })
   for (const meal of meals) {
-    paragraph(`${meal.name || 'Refeição'}${meal.time ? ` · ${meal.time}` : ''}`, { size: 30, bold: true, color: '#415a34', gap: 5 })
+    paragraph(`${meal.name || 'Refeição'}${meal.time ? ` · ${meal.time}` : ''}`, { size: 30, bold: true, color: '#125c3e', gap: 5 })
     if (!meal.foods.length) paragraph('Nenhum alimento cadastrado.', { size: 22, indent: 16 })
     for (const food of meal.foods) {
       const amount = food.quantity ? `${food.quantity} ${food.unit} · ` : ''
       paragraph(`${amount}${food.name || 'Alimento'}`, { size: 24, bold: true, indent: 16, gap: 0 })
       const macro = [food.calories && `${food.calories} kcal`, food.protein && `${food.protein} g proteína`, food.carbohydrates && `${food.carbohydrates} g carboidrato`, food.fat && `${food.fat} g gordura`].filter(Boolean).join(' · ')
-      if (macro) paragraph(macro, { size: 20, color: '#586750', indent: 32, gap: 2 })
-      if (food.substitutions) paragraph(`Trocas equivalentes: ${food.substitutions}`, { size: 20, color: '#586750', indent: 32, gap: 2 })
+      if (macro) paragraph(macro, { size: 20, color: '#5b6b64', indent: 32, gap: 2 })
+      if (food.substitutions) paragraph(`Trocas equivalentes: ${food.substitutions}`, { size: 20, color: '#5b6b64', indent: 32, gap: 2 })
     }
     const mealTotals = totalsForFoods(meal.foods)
     if (mealTotals.hasValues) paragraph(`Total da refeição: ${nutrientLine(mealTotals)}`, { size: 21, bold: true, indent: 16, gap: 18 })
     else y += 16
   }
-  paragraph(DISCLAIMER, { size: 18, color: '#586750', gap: 8 })
+  paragraph(DISCLAIMER, { size: 18, color: '#5b6b64', gap: 8 })
   savePage()
   return new File([createPdf(pages.map((page) => page.jpeg), width, height)], `BozzFit-${patient.name.replace(/[^a-z0-9]/gi, '-')}.pdf`, { type: 'application/pdf' })
 }

@@ -18,7 +18,7 @@ label small { color: var(--muted); font-size: 14px; font-weight: 400; line-heigh
 .form-bar p { flex: 1 1 260px; color: var(--alerta); font-weight: 600; }
 
 .file-back { display: inline-flex; width: fit-content; align-items: center; gap: 4px; }
-.file-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; padding: 24px; border-radius: var(--radius); background: linear-gradient(150deg, #f3f8ee, var(--maracuja-claro)); box-shadow: var(--shadow); }
+.file-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; padding: 24px; border-radius: var(--radius); background: linear-gradient(150deg, #f1f8f4, var(--maracuja-claro)); box-shadow: var(--shadow); }
 .file-header > .avatar { width: 64px; height: 64px; font-size: 28px; }
 .file-header h2 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; overflow-wrap: anywhere; }
 .file-header { position: relative; }

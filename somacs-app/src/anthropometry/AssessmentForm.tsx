@@ -78,7 +78,7 @@ export function AssessmentForm({ patient, previous, onSave, onCancel }: Props) {
     <fieldset className="panel"><legend>Identificação</legend>
       <div className="tracking-fields">
         {text('Data', date, setDate, { type: 'date', required: true })}
-        {text('Profissional responsável', data.professional, (v) => set('professional', v), { required: true, placeholder: 'Nome e CRN' })}
+        {text('Profissional responsável (opcional)', data.professional, (v) => set('professional', v), { placeholder: 'Seu nome' })}
         {text('Equipamento utilizado', data.equipment, (v) => set('equipment', v), { placeholder: 'Ex.: adipômetro, balança' })}
       </div>
     </fieldset>

@@ -1,0 +1,49 @@
+/* Tela Início e tabela de alimentos. */
+.content-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.content-heading > div { min-width: 0; }
+.heading-date { display: block; }
+.heading-date::first-letter { text-transform: uppercase; }
+
+.dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.stat-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.stat-cards > div { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.stat-cards dt { color: var(--muted); font-size: 15px; }
+.stat-cards dd { margin: 4px 0 0; font-size: 30px; font-weight: 700; line-height: 1.2; }
+.stat-cards small { color: var(--muted); font-size: 13px; }
+
+.dashboard-columns { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; }
+@media (min-width: 1100px) { .dashboard-columns { grid-template-columns: minmax(0, 1fr) 280px; } }
+.dashboard-side { display: grid; gap: 16px; }
+.dashboard .panel, .dashboard-patients { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--line); box-shadow: none; }
+.dashboard h2, .dashboard-patients h2 { font-size: 17px; }
+.dashboard-empty { color: var(--muted); font-size: 15px; }
+.dashboard-error { color: var(--alerta); font-size: 14px; }
+
+.dashboard-patients { min-width: 0; }
+.dashboard-patients input { width: 100%; }
+.dashboard-patients table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.dashboard-patients th { padding: 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; }
+.dashboard-patients td { padding: 12px 6px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: middle; }
+.dashboard tbody tr { cursor: pointer; }
+.dashboard tbody tr:hover { background: var(--chuchu-claro); }
+.dashboard td button { color: inherit; text-align: left; cursor: pointer; }
+
+.status { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--couve-claro); color: var(--couve-escuro); font-size: 13px; }
+.status[data-status="Retorno pendente"] { background: #fdefd8; color: #8a5300; }
+.status[data-status="Novo"] { background: #e8eef8; color: #2c4a7c; }
+
+.today-list, .reminder-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.today-list li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.today-list time { flex: none; min-width: 46px; color: var(--goiaba); font-weight: 700; }
+.reminder-list li { border-bottom: 1px solid var(--line); }
+.reminder-list li:last-child, .today-list li:last-child { border-bottom: 0; }
+.reminder-list button { width: 100%; min-height: 44px; padding: 8px 0; text-align: left; cursor: pointer; }
+
+@media (max-width: 720px) {
+  .stat-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-cards dd { font-size: 25px; }
+  .dashboard-patients table { font-size: 14px; }
+  .dashboard-patients .optional { display: none; }
+  .dashboard-patients td { padding: 10px 4px; }
+  .status { padding: 2px 7px; font-size: 12px; }
+}

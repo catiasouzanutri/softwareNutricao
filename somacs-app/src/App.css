@@ -29,7 +29,7 @@
 .meal-card > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; }
 .meal-card > footer p { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; }
 .meal-card > footer strong { font-weight: 600; }
-.add-meal { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed #26361f55; border-radius: var(--radius); font: 700 17px var(--display); }
+.add-meal { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed #1c2a2455; border-radius: var(--radius); font: 700 17px var(--display); }
 .add-meal:hover { border-style: solid; background: #fff; }
 .plan-summary { position: sticky; top: 24px; display: grid; gap: 18px; padding: 22px; border-radius: var(--radius); }
 .plan-summary-copy { display: grid; gap: 14px; }

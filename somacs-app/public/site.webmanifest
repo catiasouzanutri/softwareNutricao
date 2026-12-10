@@ -5,7 +5,7 @@
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F4F7F0",
-  "theme_color": "#5C7A4B",
+  "background_color": "#F4F7F5",
+  "theme_color": "#124B35",
   "icons": [{ "src": "/bozzfit-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

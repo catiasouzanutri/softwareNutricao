@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { dayLabel, measureText } from '../patients/model'
 import type { MeasurementEntry, Patient } from '../types'
+import { AssessmentCard } from './AssessmentCard'
 import { AssessmentForm } from './AssessmentForm'
+import { AssessmentOverview } from './AssessmentOverview'
+import { byDate } from './metrics'
 import './assessment.css'
 
 interface Props {
@@ -19,10 +21,10 @@ export function AssessmentSection({ patient, entries, readOnly, onSave, onRemove
     <div className="file-section-heading"><h3>Avaliações antropométricas</h3>{!readOnly && !open && <button className="button button-primary" onClick={() => setOpen(true)}><Plus size={18} aria-hidden="true" />Nova avaliação</button>}</div>
     {open && <AssessmentForm patient={patient} previous={entries} onSave={onSave} onCancel={() => setOpen(false)} />}
     {entries.length === 0 ? !open && <div className="empty-panel"><p>Registre peso, circunferências e dobras para acompanhar a evolução.</p></div>
-      : <div className="panel file-list">{entries.map((item) => <article className="record-row" key={item.id}><div>
-          <strong>{dayLabel(item.date)}</strong><span>{measureText(item)}</span>
-          {item.assessment && <small>{[item.assessment.professional, item.assessment.composition?.protocolName, item.assessment.equipment].filter(Boolean).join(' · ')}</small>}
-          {item.notes && <small>{item.notes}</small>}
-        </div>{!readOnly && <button className="text-action" onClick={() => onRemove(item)}>Remover</button>}</article>)}</div>}
+      : <>
+        <AssessmentOverview entries={entries} />
+        <h3>Avaliações feitas</h3>
+        {[...byDate(entries)].reverse().map((item) => <AssessmentCard key={item.id} entry={item} onRemove={readOnly ? undefined : () => onRemove(item)} />)}
+      </>}
   </section>
 }

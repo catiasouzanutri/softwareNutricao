@@ -37,3 +37,35 @@
   .fold-row > div { grid-column: 1 / -1; }
   .custom-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* Resumo em gráfico e cartões das avaliações. */
+.overview-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: stretch; gap: 16px; }
+.overview-grid[data-single] { grid-template-columns: minmax(0, 1fr); }
+.composition-chart { display: grid; justify-items: center; align-content: start; gap: 14px; margin: 0; }
+.composition-chart figcaption { justify-self: stretch; font: 700 17px var(--display); }
+.composition-chart figcaption small { display: block; color: var(--muted); font: 400 13px var(--body); }
+.donut { display: grid; width: 160px; height: 160px; place-items: center; border-radius: 50%; }
+.donut span { display: grid; width: 112px; height: 112px; align-content: center; border-radius: 50%; background: #fff; color: var(--muted); font-size: 13px; text-align: center; }
+.donut strong { color: var(--text); font: 700 24px var(--display); }
+.composition-chart ul { display: grid; width: 100%; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.composition-chart li { display: flex; align-items: center; gap: 8px; }
+.composition-chart li i { width: 12px; height: 12px; border-radius: 3px; }
+.composition-chart li strong { margin-left: auto; }
+
+.assessment-card { padding: 0; }
+.assessment-toggle { display: flex; width: 100%; min-height: 64px; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; text-align: left; cursor: pointer; }
+.assessment-toggle > span:first-child { display: grid; }
+.assessment-toggle small { color: var(--muted); font-size: 14px; }
+.assessment-more { display: flex; flex: none; align-items: center; gap: 4px; color: var(--goiaba); font-size: 14px; font-weight: 600; }
+.assessment-toggle[aria-expanded=true] .assessment-more svg { transform: rotate(180deg); }
+.assessment-detail { display: grid; justify-items: start; gap: 16px; padding: 16px 18px 18px; border-top: 1px solid var(--line); }
+.assessment-detail > div:not(.section-tabs) { justify-self: stretch; }
+.assessment-detail h4 { margin-bottom: 8px; }
+.assessment-detail dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); column-gap: 28px; margin: 0; }
+.assessment-detail dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.assessment-detail dt { color: var(--muted); }
+.assessment-detail dd { margin: 0; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .overview-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -76,11 +76,11 @@ function Chart({ title, metrics, entries, preferred }: { title: string; metrics:
     {points.length < 2 ? <p>{points.length ? `Só há um registro: ${withUnit(points[0].value, metric.unit)} em ${points[0].date}. O gráfico aparece com dois.` : 'Sem registros no período.'}</p> : <div>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 8, right: 12, bottom: 4, left: -16 }}>
-          <CartesianGrid stroke="#dce5d3" vertical={false} />
-          <XAxis dataKey="date" tickFormatter={(date: string) => date.slice(0, 5)} axisLine={false} tickLine={false} tick={{ fill: '#586750', fontSize: 13 }} dy={6} />
-          <YAxis domain={[(min: number) => Math.floor(min * .98), (max: number) => Math.ceil(max * 1.02)]} tickFormatter={(value: number) => formatValue(value)} axisLine={false} tickLine={false} tick={{ fill: '#586750', fontSize: 13 }} />
-          <Tooltip formatter={(value) => [withUnit(Number(value), metric.unit), metric.label]} contentStyle={{ border: 0, borderRadius: 12, background: '#26361f', color: '#fff', fontSize: 14 }} itemStyle={{ color: '#fff' }} />
-          <Line type="monotone" dataKey="value" stroke="#26361f" strokeWidth={2.5} dot={{ r: 4.5, fill: '#a9c48f', stroke: '#26361f', strokeWidth: 2 }} isAnimationActive={false} />
+          <CartesianGrid stroke="#e1e8e4" vertical={false} />
+          <XAxis dataKey="date" tickFormatter={(date: string) => date.slice(0, 5)} axisLine={false} tickLine={false} tick={{ fill: '#5b6b64', fontSize: 13 }} dy={6} />
+          <YAxis domain={[(min: number) => Math.floor(min * .98), (max: number) => Math.ceil(max * 1.02)]} tickFormatter={(value: number) => formatValue(value)} axisLine={false} tickLine={false} tick={{ fill: '#5b6b64', fontSize: 13 }} />
+          <Tooltip formatter={(value) => [withUnit(Number(value), metric.unit), metric.label]} contentStyle={{ border: 0, borderRadius: 12, background: '#1c2a24', color: '#fff', fontSize: 14 }} itemStyle={{ color: '#fff' }} />
+          <Line type="monotone" dataKey="value" stroke="#1c2a24" strokeWidth={2.5} dot={{ r: 4.5, fill: '#7fc4a3', stroke: '#1c2a24', strokeWidth: 2 }} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>}

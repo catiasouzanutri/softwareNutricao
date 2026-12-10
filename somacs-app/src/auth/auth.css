@@ -1,6 +1,6 @@
 /* Entrada, cadastro e conta. */
 .auth-page { display: grid; min-height: 100vh; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); background: #fff; }
-.auth-side { position: relative; overflow: hidden; background: #5c7a4b; }
+.auth-side { position: relative; overflow: hidden; background: #124b35; }
 .auth-side .brand-mark { position: absolute; top: 50%; right: 12%; width: min(52vw, 86vh); height: auto; transform: translateY(-50%); }
 .auth-card { width: min(100%, 520px); align-self: center; padding: 40px clamp(20px, 5vw, 64px); }
 .auth-brand { font: 900 24px/1 var(--display); }
@@ -13,7 +13,7 @@
 .auth-primary { background: var(--goiaba); color: #fff; }
 .auth-primary:hover:not(:disabled) { background: var(--goiaba-escuro); }
 .auth-primary:disabled { opacity: .55; cursor: wait; }
-.auth-secondary { border-color: #26361f33; background: #fff; }
+.auth-secondary { border-color: #1c2a2433; background: #fff; }
 .auth-secondary:hover { background: var(--maracuja-claro); }
 .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 18px; }
 .auth-links button { min-height: 36px; color: var(--goiaba-escuro); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
