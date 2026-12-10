@@ -106,13 +106,6 @@ export async function authorizeGoogleCalendar() {
   })
 }
 
-function eventWindow() {
-  const timeMin = new Date()
-  const timeMax = new Date(timeMin)
-  timeMax.setDate(timeMax.getDate() + 30)
-  return { timeMin: timeMin.toISOString(), timeMax: timeMax.toISOString() }
-}
-
 async function googleRequest<T>(token: string, url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
@@ -129,8 +122,9 @@ async function googleRequest<T>(token: string, url: string, init?: RequestInit):
   return response.json() as Promise<T>
 }
 
-export async function listGoogleCalendarEvents(token: string) {
-  const { timeMin, timeMax } = eventWindow()
+export async function listGoogleCalendarEvents(token: string, from: Date, to: Date) {
+  const timeMin = from.toISOString()
+  const timeMax = to.toISOString()
   const events: GoogleCalendarEvent[] = []
   let pageToken = ''
 

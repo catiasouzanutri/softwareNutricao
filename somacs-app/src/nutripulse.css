@@ -22,7 +22,7 @@
 .sidebar-footer { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--shell-line); color: #ffffffe6; font-size: 13px; line-height: 1.45; }
 
 .product-workspace { min-width: 0; margin-left: 248px; }
-.product-main { width: min(100%, 1240px); padding: 36px clamp(20px, 3.4vw, 52px) 48px; }
+.product-main { width: min(100%, 1600px); margin-inline: auto; padding: 36px clamp(20px, 3.4vw, 52px) 48px; }
 .content-heading { margin-bottom: 26px; }
 .content-heading h1 { font-size: clamp(27px, 3vw, 36px); font-weight: 700; letter-spacing: -.01em; word-spacing: .06em; }
 .content-heading p { margin-top: 6px; color: var(--muted); font-size: 17px; }

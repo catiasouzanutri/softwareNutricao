@@ -55,7 +55,7 @@ interface Props {
   area: NutriPulseArea
   section: NutriPulseSection
   title: string
-  subtitle: string
+  subtitle: ReactNode
   headerTools?: ReactNode
   children: ReactNode
   onAreaChange: (area: NutriPulseArea) => void

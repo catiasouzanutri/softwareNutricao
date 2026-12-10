@@ -4,6 +4,7 @@ import './nutripulse.css'
 import './App.css'
 import './theme.css'
 import { HistoryPanel } from './components/HistoryPanel'
+import { DailyQuote } from './components/DailyQuote'
 import { GoogleCalendarPanel } from './components/GoogleCalendarPanel'
 import { NutriPulseShell, type NutriPulseArea, type NutriPulseSection } from './components/NutriPulseShell'
 import { PatientProgress } from './components/PatientProgress'
@@ -11,8 +12,7 @@ import { PatientView } from './components/PatientView'
 import { PlanEditor } from './components/PlanEditor'
 import { PlanPrint } from './components/PlanPrint'
 import { ProgressHub } from './components/ProgressHub'
-import { FeaturePreview, PatientHome, ProfessionalDashboard } from './components/StageOneScreens'
-import { exampleDraft } from './macros'
+import { FeaturePreview, PatientHome } from './components/StageOneScreens'
 import { filesForBackup, restoreFiles } from './patients/fileStore'
 import { localActions, localFile } from './patients/localPatients'
 import { PatientsModule } from './patients/PatientsModule'
@@ -21,11 +21,11 @@ import { emptyDraft, formatDate, latestVersions, loadData, makeBackup, makeId, p
 import type { AppData, AppMode, PlanDraft, PlanVersion } from './types'
 
 const headings: Record<NutriPulseSection, { title: string; subtitle: string }> = {
-  today: { title: 'Hoje', subtitle: 'Continue de onde parou.' },
+  today: { title: 'Hoje', subtitle: 'Sua Agenda Google.' },
   patients: { title: 'Pacientes', subtitle: 'Cadastro, prontuário e histórico de cada pessoa.' },
   evaluations: { title: 'Avaliações', subtitle: 'Medidas, alimentação, treino e revisão quinzenal.' },
   diets: { title: 'Dietas', subtitle: 'Monte o dia e acompanhe o prato se formar.' },
-  calendar: { title: 'Agenda', subtitle: 'Seus próximos 30 dias na Agenda Google.' },
+  calendar: { title: 'Agenda', subtitle: 'Sua Agenda Google.' },
   finance: { title: 'Financeiro', subtitle: 'Recebimentos e despesas do consultório.' },
   reports: { title: 'Relatórios', subtitle: 'Resumos dos seus atendimentos.' },
   settings: { title: 'Configurações', subtitle: 'Backup e dados deste navegador.' },
@@ -51,7 +51,6 @@ function App() {
   const [section, setSection] = useState<NutriPulseSection>('today')
   const [dietTab, setDietTab] = useState<'editor' | 'history'>('editor')
   const [evaluationTab, setEvaluationTab] = useState<'progress' | 'training' | 'review'>('progress')
-  const [patientFormRequest, setPatientFormRequest] = useState(0)
   const [openPatientId, setOpenPatientId] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const [pdfFallback, setPdfFallback] = useState<{ url: string; name: string } | null>(null)
@@ -82,7 +81,6 @@ function App() {
   function navigateTo(next: NutriPulseSection) {
     setSection(next)
     setNotice('')
-    setPatientFormRequest(0)
     setOpenPatientId(null)
     if (next === 'diets') setDietTab('editor')
   }
@@ -90,7 +88,6 @@ function App() {
   function changeArea(next: NutriPulseArea) {
     setMode(next === 'patient' ? 'patient' : 'nutrition')
     setSection(next === 'patient' ? 'home' : 'today')
-    setPatientFormRequest(0)
     setNotice('')
   }
 
@@ -194,19 +191,9 @@ function App() {
     setOpenPatientId(null); setData(imported); setSection('patients'); setMode('nutrition'); setNotice(filesRestored ? 'Backup importado neste aparelho.' : 'Backup importado, mas alguns documentos anexados não couberam neste navegador.')
   }
 
-  function newPatient() {
-    navigateTo('patients')
-    setPatientFormRequest((current) => current + 1)
-  }
-
-  function loadExample() {
-    changeDraft(exampleDraft(selectedPatient?.id ?? ''))
-    setNotice('Plano de exemplo criado como rascunho.')
-  }
-
   function renderProfessionalContent() {
     switch (section) {
-      case 'patients': return <PatientsModule key={patientFormRequest} startWithForm={patientFormRequest > 0} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} renderTraining={(id) => <ProgressHub key={id} screen="training" data={data} patientId={id} onData={setData} />} />
+      case 'patients': return <PatientsModule patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} renderTraining={(id) => <ProgressHub key={id} screen="training" data={data} patientId={id} onData={setData} />} />
       case 'evaluations': return <div className="stack">
         <div className="section-bar">
           <Tabs label="Avaliações" items={evaluationTabs} value={evaluationTab} onChange={setEvaluationTab} />
@@ -222,7 +209,7 @@ function App() {
       case 'calendar': return <GoogleCalendarPanel />
       case 'finance': return <FeaturePreview description="Aqui você vai registrar recebimentos e despesas do consultório." icon={Wallet} action="Voltar para Hoje" onAction={() => navigateTo('today')} />
       case 'reports': return <FeaturePreview description="Enquanto isso, a revisão quinzenal já resume os últimos 14 dias de um paciente." icon={FileText} action="Abrir revisão quinzenal" onAction={() => { navigateTo('evaluations'); setEvaluationTab('review') }} />
-      default: return <ProfessionalDashboard data={data} onNavigate={(next) => { if (next !== 'diets') { navigateTo(next); return } const id = data.draft.patientId || selectedPatient?.id; navigateTo('patients'); if (id) openPatient(id) }} onOpenPatient={(id) => { navigateTo('patients'); openPatient(id) }} onNewPatient={newPatient} onUseExample={loadExample} />
+      default: return <GoogleCalendarPanel />
     }
   }
 
@@ -242,7 +229,7 @@ function App() {
   }
 
   return <>
-    <NutriPulseShell area={area} section={section} title={heading.title} subtitle={heading.subtitle} onAreaChange={changeArea} onNavigate={navigateTo}>
+    <NutriPulseShell area={area} section={section} title={heading.title} subtitle={section === 'today' ? <DailyQuote /> : heading.subtitle} onAreaChange={changeArea} onNavigate={navigateTo}>
       {notice && <div className="global-notice" role="status"><span>{notice}{pdfFallback && <span className="pdf-fallback-actions"><a className="button button-secondary" href={pdfFallback.url} download={pdfFallback.name}>Baixar PDF</a></span>}</span><button aria-label="Fechar aviso" onClick={() => { setNotice(''); setPdfFallback(null) }}><X size={18} /></button></div>}
       {area === 'professional' ? renderProfessionalContent() : renderPatientContent()}
     </NutriPulseShell>

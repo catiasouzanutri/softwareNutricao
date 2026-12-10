@@ -113,7 +113,16 @@
 .patient-progress-content { padding: 0 22px 22px; }
 
 /* Agenda */
-.google-calendar-page { display: grid; max-width: 860px; gap: 18px; }
+.google-calendar-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.calendar-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 18px; }
+.calendar-layout .google-calendar-events { display: grid; gap: 10px; }
+@media (min-width: 1100px) {
+  .calendar-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+  .calendar-layout .month-day { min-height: 108px; }
+}
+.daily-quote { display: flex; max-width: 80ch; align-items: center; gap: 6px; }
+.daily-quote small { font-size: .9em; white-space: nowrap; }
+.daily-quote button { flex: none; }
 .google-calendar-connection { display: flex; align-items: center; gap: 18px; background: var(--couve-claro); color: var(--couve-escuro); }
 .google-calendar-icon svg { width: 34px; height: 34px; }
 .google-calendar-connection-copy { flex: 1; }
@@ -187,4 +196,30 @@
 @media (max-width: 370px) {
   .plan-summary { grid-template-columns: minmax(0, 1fr); }
   .plan-summary .plate { max-width: 180px; margin-inline: auto; }
+}
+
+/* Calendário do mês */
+.month-calendar { padding: 16px; }
+.month-calendar > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.month-calendar > header h2 { margin: 0; }
+.month-calendar > header h2::first-letter, .google-calendar-section-heading h2::first-letter { text-transform: uppercase; }
+.month-calendar > header > div { display: flex; align-items: center; gap: 4px; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.month-weekday { padding-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; }
+.month-day { display: flex; min-width: 0; min-height: 92px; flex-direction: column; align-items: stretch; gap: 3px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); text-align: left; cursor: pointer; }
+.month-day:hover { background: var(--chuchu-claro); }
+.month-day b { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 600; }
+.month-day[data-outside] { color: var(--muted); background: var(--chuchu); }
+.month-day[data-today] b { background: var(--goiaba); color: #fff; }
+.month-day[aria-pressed=true] { border-color: var(--goiaba); box-shadow: 0 0 0 1px var(--goiaba); }
+.month-event { overflow: hidden; padding: 2px 5px; border-radius: 5px; background: var(--couve-claro); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.month-more { color: var(--muted); font-size: 12px; }
+@media (max-width: 720px) {
+  .month-calendar { padding: 10px; }
+  .month-grid { gap: 2px; }
+  .month-day { min-height: 52px; flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: center; padding: 4px 0; }
+  .month-day b { flex-basis: 26px; }
+  .month-event { width: 7px; height: 7px; margin-top: 2px; padding: 0; border-radius: 50%; background: var(--goiaba); font-size: 0; }
+  .month-day > b { margin: 0 calc(50% - 13px); }
+  .month-more { display: none; }
 }
