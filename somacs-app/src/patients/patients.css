@@ -21,6 +21,20 @@ label small { color: var(--muted); font-size: 14px; font-weight: 400; line-heigh
 .file-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; padding: 24px; border-radius: var(--radius); background: linear-gradient(150deg, #f3f8ee, var(--maracuja-claro)); box-shadow: var(--shadow); }
 .file-header > .avatar { width: 64px; height: 64px; font-size: 28px; }
 .file-header h2 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; overflow-wrap: anywhere; }
+.file-header { position: relative; }
+.file-header > div:not(.file-actions, .file-panel) { padding-right: 140px; }
+.whatsapp-button { position: absolute; top: 16px; right: 16px; display: flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 999px; background: #1f7a4d; color: #fff; font-weight: 600; cursor: pointer; }
+.whatsapp-button:hover { background: #17603c; }
+.whatsapp-message { display: grid; gap: 6px; margin-block: 10px; }
+.whatsapp-message textarea { width: 100%; }
+@media (max-width: 620px) {
+  .file-header > div:not(.file-actions, .file-panel) { padding-right: 44px; }
+  .whatsapp-button { top: 12px; right: 12px; padding: 0; }
+  .whatsapp-button span { display: none; }
+}
+.file-name { display: flex; align-items: center; gap: 4px; }
+.file-name h2 { min-width: 0; }
+.file-name .icon-action { flex: none; color: var(--muted); }
 .file-header .allergy-tag { width: fit-content; max-width: 100%; margin-top: 10px; }
 .file-actions, .file-panel { grid-column: 1 / -1; }
 .file-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

@@ -17,10 +17,11 @@ interface Props {
   /** Recarrega lista e ficha quando os dados vivem no servidor. */
   onChanged?: () => Promise<void>
   renderDiet?: (patientId: string) => ReactNode
+  onSendDiet?: (patientId: string) => void
   renderTraining?: (patientId: string) => ReactNode
 }
 
-export function PatientsModule({ patients, file, actions, startWithForm = false, onOpen, onNotice, onChanged, renderDiet, renderTraining }: Props) {
+export function PatientsModule({ patients, file, actions, startWithForm = false, onOpen, onNotice, onChanged, renderDiet, renderTraining, onSendDiet }: Props) {
   const [form, setForm] = useState<'new' | 'edit' | null>(startWithForm ? 'new' : null)
   const [query, setQuery] = useState('')
   const [showArchived, setShowArchived] = useState(false)
@@ -35,7 +36,7 @@ export function PatientsModule({ patients, file, actions, startWithForm = false,
   }
 
   if (form === 'new' || (form === 'edit' && file)) return <PatientForm key={form} patient={form === 'edit' ? file!.patient : undefined} onSave={save} onCancel={() => setForm(null)} />
-  if (file) return <PatientFileView key={file.patient.id} file={file} actions={actions} onBack={() => onOpen(null)} onEdit={() => setForm('edit')} onNotice={onNotice} onChanged={onChanged} renderDiet={renderDiet} renderTraining={renderTraining} />
+  if (file) return <PatientFileView key={file.patient.id} file={file} actions={actions} onBack={() => onOpen(null)} onEdit={() => setForm('edit')} onNotice={onNotice} onChanged={onChanged} renderDiet={renderDiet} onSendDiet={onSendDiet} renderTraining={renderTraining} />
 
   const archivedCount = patients.filter((patient) => patient.archivedAt).length
   const visible = patients.filter((patient) => Boolean(patient.archivedAt) === showArchived && matchesSearch(patient, query)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))

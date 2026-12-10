@@ -52,6 +52,8 @@ function App() {
   const [dietTab, setDietTab] = useState<'editor' | 'history'>('editor')
   const [evaluationTab, setEvaluationTab] = useState<'progress' | 'training' | 'review'>('progress')
   const [openPatientId, setOpenPatientId] = useState<string | null>(null)
+  /** Paciente com o editor de dieta aberto. Fechado, o rascunho continua guardado. */
+  const [openDietFor, setOpenDietFor] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const [pdfFallback, setPdfFallback] = useState<{ url: string; name: string } | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
@@ -114,16 +116,20 @@ function App() {
     const hasDraft = data.draft.name.trim() || data.draft.meals.length > 0
     if (hasDraft && !window.confirm(data.draft.patientId === patientId ? 'Começar um novo plano? O rascunho atual será substituído.' : 'Descartar o rascunho de outro paciente e começar este plano?')) return
     setData((current) => ({ ...current, selectedPatientId: patientId, draft: emptyDraft(patientId) }))
+    setOpenDietFor(patientId)
     setNotice('')
   }
 
   function renderPatientDiet(patientId: string) {
     const versions = latestVersions(data.versions, patientId)
-    const editing = data.draft.patientId === patientId
+    const hasDraft = data.draft.patientId === patientId
+    const editing = hasDraft && openDietFor === patientId
     return <section className="stack">
-      <div className="file-section-heading"><h3>Dietas</h3>{!editing && <button className="button button-primary" onClick={() => startPlan(patientId)}>Montar plano</button>}</div>
+      <div className="file-section-heading"><h3>Dietas</h3>{editing
+        ? <button className="button button-secondary" onClick={() => setOpenDietFor(null)}><X size={18} aria-hidden="true" />Fechar dieta</button>
+        : <button className="button button-primary" onClick={() => hasDraft ? setOpenDietFor(patientId) : startPlan(patientId)}>{hasDraft ? 'Abrir dieta' : 'Montar plano'}</button>}</div>
       {editing && <PlanEditor patients={data.patients.filter((patient) => patient.id === patientId)} draft={data.draft} onChange={changeDraft} onSave={saveVersion} onNewPlan={() => startPlan(patientId)} onPrint={() => window.print()} onSharePdf={sharePlanPdf} />}
-      {versions.length > 0 ? <><h3>Versões salvas</h3><HistoryPanel versions={versions} patients={data.patients} onDuplicate={(version) => duplicateVersion(version, true)} /></> : !editing && <div className="empty-panel"><p>Nenhum plano salvo para esta pessoa.</p></div>}
+      {versions.length > 0 ? <><h3>Versões salvas</h3><HistoryPanel versions={versions} patients={data.patients} onDuplicate={(version) => duplicateVersion(version, true)} /></> : !editing && <div className="empty-panel"><p>{hasDraft ? 'Há um rascunho guardado. Toque em Abrir dieta para continuar.' : 'Nenhum plano salvo para esta pessoa.'}</p></div>}
     </section>
   }
 
@@ -140,6 +146,7 @@ function App() {
       observations: version.observations, meals: version.meals.map((meal) => ({ ...meal, id: makeId(), foods: meal.foods.map((food) => ({ ...food, id: makeId() })) })),
     }
     setData((current) => ({ ...current, selectedPatientId: version.patientId, draft: duplicate }))
+    setOpenDietFor(version.patientId)
     if (!stay) { setDietTab('editor'); setSection('diets'); setMode('nutrition') }
     setNotice('Cópia criada. Edite o plano e salve para registrar uma nova versão.')
   }
@@ -155,11 +162,20 @@ function App() {
     setNotice('Backup JSON exportado.')
   }
 
-  function sharePlanPdf() {
-    const patient = data.patients.find((item) => item.id === data.draft.patientId)
+  const sharePlanPdf = () => sharePdfOf(data.draft)
+
+  /** Envia o rascunho da pessoa ou, se não houver, a última dieta salva. */
+  function sendDietPdf(patientId: string) {
+    const draft = data.draft.patientId === patientId && data.draft.name.trim() && data.draft.meals.length > 0 ? data.draft : data.versions.find((version) => version.patientId === patientId)
+    if (!draft) { setNotice('Esta pessoa ainda não tem dieta. Monte e salve uma antes de enviar.'); return }
+    sharePdfOf(draft)
+  }
+
+  function sharePdfOf(draft: PlanDraft) {
+    const patient = data.patients.find((item) => item.id === draft.patientId)
     if (!patient) { setNotice('Selecione o paciente do plano antes de gerar o PDF.'); return }
     try {
-      const file = makePlanPdf(patient, data.draft)
+      const file = makePlanPdf(patient, draft)
       if (!window.isSecureContext) { offerPdfFallback(file, 'Para compartilhar o PDF já anexado, o app precisa estar em um endereço HTTPS. Neste endereço local, baixe o arquivo e anexe-o no WhatsApp.'); return }
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         setPdfFallback(null)
@@ -193,7 +209,7 @@ function App() {
 
   function renderProfessionalContent() {
     switch (section) {
-      case 'patients': return <PatientsModule patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} renderTraining={(id) => <ProgressHub key={id} screen="training" data={data} patientId={id} onData={setData} />} />
+      case 'patients': return <PatientsModule patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} onSendDiet={sendDietPdf} renderTraining={(id) => <ProgressHub key={id} screen="training" data={data} patientId={id} onData={setData} />} />
       case 'evaluations': return <div className="stack">
         <div className="section-bar">
           <Tabs label="Avaliações" items={evaluationTabs} value={evaluationTab} onChange={setEvaluationTab} />

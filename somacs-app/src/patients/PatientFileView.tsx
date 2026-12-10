@@ -9,7 +9,7 @@ import { formatNumber, localToday, makeId, totalsForFoods } from '../storage'
 import type { PatientGoal } from '../types'
 import { EntrySection, type EntryField } from './EntrySection'
 import { download, exportHtml, exportJson } from './exportPatient'
-import { ageOf, buildTimeline, dayLabel, fieldGroups, fieldValue, patientFields, timelineKinds, whatsappInviteLink, type EntryKind, type PatientActions, type PatientField, type PatientFile, type TimelineKind } from './model'
+import { ageOf, buildTimeline, dayLabel, fieldGroups, fieldValue, patientFields, timelineKinds, whatsappInviteLink, whatsappMessageLink, type EntryKind, type PatientActions, type PatientField, type PatientFile, type TimelineKind } from './model'
 import { PrivacySection } from './PrivacySection'
 
 type Section = 'training' | 'timeline' | 'identity' | 'clinical' | 'measurements' | 'plans' | 'consultations' | 'evolution' | 'diary' | 'goals' | 'documents' | 'privacy'
@@ -23,6 +23,8 @@ interface Props {
   onChanged?: () => Promise<void>
   /** Editor de dieta do paciente. Sem ele (área com login), os planos ainda não existem. */
   renderDiet?: (patientId: string) => ReactNode
+  /** Envia o PDF da dieta. Sem ele, o WhatsApp só manda mensagem. */
+  onSendDiet?: (patientId: string) => void
   renderTraining?: (patientId: string) => ReactNode
 }
 
@@ -36,10 +38,13 @@ const diaryFields: EntryField[] = [today, { name: 'time', label: 'Horário', typ
 const goalFields: EntryField[] = [{ name: 'title', label: 'Meta', required: true, wide: true, placeholder: 'Ex.: beber 2 litros de água por dia' }, { ...today, label: 'Combinada em' }, { name: 'dueDate', label: 'Prazo (opcional)', type: 'date' }, { name: 'details', label: 'Detalhes (opcional)', type: 'long' }]
 const documentFields: EntryField[] = [{ name: 'file', label: 'Arquivo (PDF, JPG, PNG ou WebP, até 10 MB)', type: 'file' }, { name: 'title', label: 'Nome do documento', required: true, placeholder: 'Ex.: hemograma' }, { name: 'kind', label: 'Tipo', type: 'select', options: options(['Exame', 'Laudo', 'Receita', 'Termo assinado', 'Outro']) }, { ...today, label: 'Data do documento' }]
 const documentTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+// Convidar, Exportar e Arquivar estão escondidos da tela; troque para true para mostrar de novo.
+const showFileActions: boolean = false
 
-export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, renderDiet, renderTraining }: Props) {
+export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, renderDiet, renderTraining, onSendDiet }: Props) {
   const [section, setSection] = useState<Section>(file.plans === null ? 'measurements' : 'plans')
-  const [panel, setPanel] = useState<'invite' | 'export' | 'archive' | null>(null)
+  const [panel, setPanel] = useState<'invite' | 'export' | 'archive' | 'whatsapp' | null>(null)
+  const [message, setMessage] = useState(`Olá, ${file.patient.name}! Tudo bem?`)
   const [inviteLink, setInviteLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -83,14 +88,27 @@ export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onCha
     <button className="link-button file-back" onClick={onBack}><ChevronLeft size={18} aria-hidden="true" />Todos os pacientes</button>
     <header className="file-header">
       <Avatar name={patient.name} />
-      <div><h2>{patient.name}</h2><p>{[age !== null && `${age} anos`, patient.occupation, patient.goal].filter(Boolean).join('. ') || 'Complete o cadastro para ver um resumo aqui.'}</p>
+      <button className="whatsapp-button" aria-expanded={panel === 'whatsapp'} aria-label="Enviar pelo WhatsApp" onClick={() => setPanel(panel === 'whatsapp' ? null : 'whatsapp')}><MessageCircle size={20} aria-hidden="true" /><span>WhatsApp</span></button>
+      <div><div className="file-name"><h2>{patient.name}</h2><button className="icon-action" aria-label="Editar cadastro" title="Editar cadastro" onClick={onEdit}><Pencil size={16} aria-hidden="true" /></button></div><p>{[age !== null && `${age} anos`, patient.occupation, patient.goal].filter(Boolean).join('. ') || 'Complete o cadastro para ver um resumo aqui.'}</p>
         {patient.allergies && <p className="allergy-tag">Alergia: {patient.allergies}</p>}</div>
-      <div className="file-actions">
-        <button className="button button-dark" onClick={onEdit}><Pencil size={17} aria-hidden="true" />Editar</button>
+      {(showFileActions || archived) && <div className="file-actions">
+        {showFileActions && <>
         {file.access.state === 'linked' ? <span className="access-linked"><UserCheck size={18} aria-hidden="true" />Conta vinculada</span> : !archived && <button className="button button-secondary" aria-expanded={panel === 'invite'} onClick={() => { setInviteLink(null); setPanel(panel === 'invite' ? null : 'invite') }}><Mail size={17} aria-hidden="true" />Convidar para o app</button>}
         <button className="button button-secondary" aria-expanded={panel === 'export'} onClick={() => setPanel(panel === 'export' ? null : 'export')}><Download size={17} aria-hidden="true" />Exportar</button>
+        </>}
+        {/* uma ficha já arquivada continua podendo ser reativada */}
         {archived ? <button className="button button-secondary" disabled={busy} onClick={() => void run(() => actions.setArchived(patient.id, false), 'Ficha reativada.')}><ArchiveRestore size={17} aria-hidden="true" />Reativar</button> : <button className="button button-secondary" aria-expanded={panel === 'archive'} onClick={() => setPanel(panel === 'archive' ? null : 'archive')}><Archive size={17} aria-hidden="true" />Arquivar</button>}
-      </div>
+      </div>}
+      {panel === 'whatsapp' && <div className="file-panel">
+        <h3>Enviar pelo WhatsApp</h3>
+        {!patient.phone && <p>Sem telefone no cadastro: o WhatsApp vai perguntar para quem enviar.</p>}
+        <label className="whatsapp-message">Mensagem<textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} /></label>
+        <div className="actions">
+          <a className="button button-dark" href={whatsappMessageLink(patient.phone ?? '', message)} target="_blank" rel="noreferrer">Enviar mensagem</a>
+          {onSendDiet && <button type="button" className="button button-secondary" onClick={() => onSendDiet(patient.id)}>Enviar PDF da dieta</button>}
+          <button type="button" className="button button-plain" onClick={() => setPanel(null)}>Fechar</button>
+        </div>
+      </div>}
       {panel === 'invite' && <div className="file-panel">
         <h3>{file.access.state === 'pending' ? 'Convite aguardando aceite' : 'Convidar para o app'}</h3>
         {!actions.invite ? <p>O convite cria um login para a pessoa, por isso depende do Supabase, que ainda não está configurado. Ele funciona nas fichas cadastradas na área com login. As fichas deste navegador ainda não passam para lá sozinhas.</p>

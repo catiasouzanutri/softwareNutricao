@@ -46,6 +46,13 @@ export const privacyPurposes: { label: string; basis: LegalBasis }[] = [
   { label: 'Divulgação de imagem ou resultado', basis: 'consent' },
 ]
 
+/** Link do WhatsApp com a mensagem pronta. Sem telefone, o WhatsApp pergunta para quem enviar. */
+export function whatsappMessageLink(phone: string, text: string) {
+  const digits = phone.replace(/\D/g, '')
+  const number = digits && digits.length <= 11 ? `55${digits}` : digits
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`
+}
+
 /** Limpa o telefone e monta o link do WhatsApp com a mensagem pronta. */
 export function whatsappInviteLink(phone: string, patientName: string, link: string) {
   const digits = phone.replace(/\D/g, '')
