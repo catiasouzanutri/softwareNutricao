@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { localToday, makeId } from '../storage'
 import type { Assessment, MeasurementEntry, Patient } from '../types'
-import { ageOn, composition, parseNumber, siteMean } from './calculations'
+import { ageOn, composition, parseNumber } from './calculations'
 import { byDate, circumferenceSites, formatValue } from './metrics'
 import { findProtocol, protocols, skinfoldSites, type SiteId } from './protocols'
 import { report, statureFromKnee } from './report'
@@ -38,12 +38,8 @@ export function AssessmentForm({ patient, previous, onSave, onCancel }: Props) {
   const sex = patient.sex === 'female' || patient.sex === 'male' ? patient.sex : null
   const sites = protocol && sex ? protocol.sites(sex) : []
   const result = protocol ? composition({ protocolId: protocol.id, sex: patient.sex, age, weight: kg, skinfolds: data.skinfolds }) : null
-  function setReading(site: string, index: number, value: string) {
-    setData((current) => {
-      const readings = [...(current.skinfolds[site] ?? ['', '', ''])]
-      readings[index] = value
-      return { ...current, skinfolds: { ...current.skinfolds, [site]: readings } }
-    })
+  function setReading(site: string, value: string) {
+    setData((current) => ({ ...current, skinfolds: { ...current.skinfolds, [site]: [value] } }))
   }
 
   const otherSites = (Object.keys(skinfoldSites) as SiteId[]).filter((site) => !sites.includes(site))
@@ -51,14 +47,10 @@ export function AssessmentForm({ patient, previous, onSave, onCancel }: Props) {
   const draft = (): Assessment => ({ ...data, height: data.height || (estimated ? String(estimated) : ''), skinfolds: filled(), composition: result?.ok ? result.value : null })
   const preview = report({ id: '', patientId: patient.id, date, weight, notes: '', assessment: draft(), waist: '', hip: '', chest: '', arm: '', thigh: '' }, patient)
 
-  const foldRow = (site: SiteId) => {
-    const mean = siteMean(data.skinfolds[site])
-    return <div className="fold-row" key={site}>
-      <div><strong>{skinfoldSites[site].label}</strong><small>{skinfoldSites[site].how}</small></div>
-      {[0, 1, 2].map((index) => <label key={index}>{index + 1}ª (mm){index > 0 && <span className="visually-hidden"> opcional</span>}<input {...decimal} aria-label={`${skinfoldSites[site].label}, ${index + 1}ª aferição em mm`} value={data.skinfolds[site]?.[index] ?? ''} onChange={(event) => setReading(site, index, event.target.value)} /></label>)}
-      <output>Média<strong>{mean === null ? '—' : formatValue(Math.round(mean * 10) / 10)}</strong></output>
-    </div>
-  }
+  const foldRow = (site: SiteId) => <div className="fold-row" key={site}>
+    <div><strong>{skinfoldSites[site].label}</strong><small>{skinfoldSites[site].how}</small></div>
+    <label>mm<input {...decimal} aria-label={`${skinfoldSites[site].label} em mm`} value={data.skinfolds[site]?.[0] ?? ''} onChange={(event) => setReading(site, event.target.value)} /></label>
+  </div>
 
   async function submit(event: FormEvent) {
     event.preventDefault()
