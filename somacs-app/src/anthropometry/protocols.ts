@@ -14,7 +14,8 @@ export const skinfoldSites = {
   suprailiac_jp: { label: 'Supra-ilíaca (Jackson & Pollock)', how: 'Dobra oblíqua acima da crista ilíaca, na linha axilar anterior.' },
   thigh: { label: 'Coxa', how: 'Dobra vertical na face anterior da coxa, a meio caminho entre a prega inguinal e a borda superior da patela.' },
   biceps: { label: 'Bicipital', how: 'Dobra vertical na face anterior do braço, sobre o ventre do bíceps, na mesma altura do ponto tricipital.' },
-  suprailiac_dw: { label: 'Supra-ilíaca (Durnin & Womersley)', how: 'Dobra logo acima da crista ilíaca, na linha axilar média.' },
+  suprailiac_dw: { label: 'Supra-ilíaca (linha axilar média)', how: 'Dobra logo acima da crista ilíaca, na linha axilar média.' },
+  calf: { label: 'Panturrilha', how: 'Dobra vertical na face medial da perna, na altura do maior perímetro, com o joelho a 90°.' },
 } as const
 export type SiteId = keyof typeof skinfoldSites
 
@@ -34,6 +35,7 @@ const SIRI = 'Siri WE. Body composition from fluid spaces and density: analysis 
 const JP_MEN = 'Jackson AS, Pollock ML. Generalized equations for predicting body density of men. British Journal of Nutrition. 1978;40(3):497-504.'
 const JPW_WOMEN = 'Jackson AS, Pollock ML, Ward A. Generalized equations for predicting body density of women. Medicine and Science in Sports and Exercise. 1980;12(3):175-181.'
 const DW = 'Durnin JVGA, Womersley J. Body fat assessed from total body density and its estimation from skinfold thickness: measurements on 481 men and women aged from 16 to 72 years. British Journal of Nutrition. 1974;32(1):77-97.'
+const PETROSKI = 'Petroski EL. Desenvolvimento e validação de equações generalizadas para a estimativa da densidade corporal em adultos. Tese de doutorado. Santa Maria: UFSM; 1995.'
 const JP_AGES: Record<Sex, [number, number]> = { male: [18, 61], female: [18, 55] }
 const JP_POPULATION = 'Adultos de composição corporal variada, em amostra norte-americana majoritariamente branca. Não se aplica a crianças, adolescentes ou gestantes. Em atletas de elite, idosos e obesidade grave o erro tende a ser maior.'
 
@@ -66,6 +68,14 @@ export const protocols: Protocol[] = [
       const [, c, m] = [...DW_BANDS[sex]].reverse().find(([from]) => age >= from) ?? DW_BANDS[sex][0]
       return c - m * Math.log10(s)
     },
+  },
+  {
+    id: 'petroski4', name: 'Petroski (1995), 4 dobras', ages: { male: [18, 61], female: [18, 51] }, references: [PETROSKI, SIRI],
+    population: 'Adultos do sul do Brasil. Não se aplica a crianças ou gestantes.',
+    sites: (sex) => sex === 'male' ? ['subscapular', 'triceps', 'suprailiac_dw', 'calf'] : ['midaxillary', 'suprailiac_dw', 'thigh', 'calf'],
+    density: (s, age, sex) => sex === 'male'
+      ? 1.10726863 - 0.00081201 * s + 0.00000212 * s * s - 0.00041761 * age
+      : 1.1954713 - 0.07513507 * Math.log10(s) - 0.00041072 * age,
   },
 ]
 export const findProtocol = (id: string) => protocols.find((protocol) => protocol.id === id)

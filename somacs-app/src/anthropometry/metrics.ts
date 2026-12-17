@@ -8,7 +8,8 @@ const pairF = (id: string, label: string) => [{ id: `${id}R`, label: `${label} d
 export const circumferenceSites = [
   { id: 'neck', label: 'Pescoço' }, { id: 'shoulders', label: 'Ombros' }, { id: 'chest', label: 'Tórax' }, { id: 'waist', label: 'Cintura' }, { id: 'abdomen', label: 'Abdômen' }, { id: 'hip', label: 'Quadril' },
   ...pair('armRelaxed', 'Braço relaxado'), ...pair('armFlexed', 'Braço contraído'), ...pair('forearm', 'Antebraço'), ...pair('wrist', 'Punho'),
-  ...pairF('thighProximal', 'Coxa proximal'), ...pairF('thighMid', 'Coxa medial'), ...pairF('thighDistal', 'Coxa distal'), ...pairF('calf', 'Panturrilha'),
+  ...pairF('thighProximal', 'Coxa proximal'), ...pairF('thighMid', 'Coxa medial'), ...pairF('thighDistal', 'Coxa distal'), ...pairF('calf', 'Panturrilha'), ...pair('ankle', 'Tornozelo'),
+  { id: 'diamWrist', label: 'Diâmetro do punho (biestiloide)' }, { id: 'diamElbow', label: 'Diâmetro do cotovelo (úmero)' }, { id: 'diamKnee', label: 'Diâmetro do joelho (fêmur)' },
 ]
 
 /** Registros antigos têm só um braço e uma coxa, sem lado: aparecem à direita. */

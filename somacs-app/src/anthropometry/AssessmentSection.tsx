@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import type { MeasurementEntry, Patient } from '../types'
 import { AssessmentCard } from './AssessmentCard'
 import { AssessmentForm } from './AssessmentForm'
+import { shareAssessment } from './shareAssessment'
 import { AssessmentOverview } from './AssessmentOverview'
 import { byDate } from './metrics'
 import './assessment.css'
@@ -24,7 +25,7 @@ export function AssessmentSection({ patient, entries, readOnly, onSave, onRemove
       : <>
         <AssessmentOverview entries={entries} />
         <h3>Avaliações feitas</h3>
-        {[...byDate(entries)].reverse().map((item) => <AssessmentCard key={item.id} entry={item} onRemove={readOnly ? undefined : () => onRemove(item)} />)}
+        {[...byDate(entries)].reverse().map((item) => <AssessmentCard key={item.id} entry={item} patient={patient} onShare={() => void shareAssessment(patient, entries, item)} onRemove={readOnly ? undefined : () => onRemove(item)} />)}
       </>}
   </section>
 }

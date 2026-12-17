@@ -1,14 +1,24 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { dayLabel } from '../patients/model'
-import type { MeasurementEntry } from '../types'
+import type { MeasurementEntry, Patient } from '../types'
 import { heightInCm } from './calculations'
 import { metricsFor, withUnit, type Metric } from './metrics'
+import { report } from './report'
+import { ReportGroups } from './ReportGroups'
 
 /** Uma avaliação fechada mostra só o principal; aberta, separa medidas e dobras cutâneas. */
-export function AssessmentCard({ entry, onRemove }: { entry: MeasurementEntry; onRemove?: () => void }) {
+interface Props {
+  entry: MeasurementEntry
+  patient: Patient
+  /** Sem estas ações o cartão é só de leitura, como o paciente vê. */
+  onRemove?: () => void
+  onShare?: () => void
+}
+
+export function AssessmentCard({ entry, patient, onRemove, onShare }: Props) {
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState<'measures' | 'caliper'>('measures')
+  const [tab, setTab] = useState<'results' | 'measures' | 'caliper'>('results')
   const data = entry.assessment
   const metrics = metricsFor([entry])
   const group = (name: Metric['group']) => metrics.filter((metric) => metric.group === name)
@@ -29,22 +39,28 @@ export function AssessmentCard({ entry, onRemove }: { entry: MeasurementEntry; o
     </button>
     {open && <div className="assessment-detail">
       <div className="section-tabs" role="group" aria-label="Dados da avaliação">
+        <button type="button" aria-pressed={tab === 'results'} onClick={() => setTab('results')}>Resultados</button>
         <button type="button" aria-pressed={tab === 'measures'} onClick={() => setTab('measures')}>Medidas</button>
         <button type="button" aria-pressed={tab === 'caliper'} onClick={() => setTab('caliper')}>Dobras cutâneas</button>
       </div>
-      {tab === 'measures' ? <>
+      {tab === 'results' && <ReportGroups groups={report(entry, patient)} />}
+      {tab === 'measures' && <>
         {list('Peso e índices', basic)}
         {list('Circunferências', circumferences)}
         {!basic.length && !circumferences.length && <p>Nenhuma medida nesta avaliação.</p>}
-      </> : <>
+      </>}
+      {tab === 'caliper' && <>
         {(data?.composition || data?.equipment) && <p className="fine-print">{[data.composition?.protocolName, data.equipment].filter(Boolean).join(' · ')}</p>}
         {list('Resultado', results)}
         {list('Medida de cada dobra', folds)}
         {!results.length && !folds.length && <p>Nenhuma dobra registrada nesta avaliação.</p>}
       </>}
       {data?.professional && <p className="fine-print">Profissional responsável: {data.professional}</p>}
-      {entry.notes && <p className="fine-print">{entry.notes}</p>}
-      {onRemove && <button type="button" className="text-action" onClick={onRemove}>Remover avaliação</button>}
+      {onRemove && entry.notes && <p className="fine-print">{entry.notes}</p>}
+      {(onShare || onRemove) && <div className="actions">
+        {onShare && <button type="button" className="button button-primary" onClick={onShare}>Enviar ao paciente (PDF)</button>}
+        {onRemove && <button type="button" className="text-action" onClick={onRemove}>Remover avaliação</button>}
+      </div>}
     </div>}
   </article>
 }

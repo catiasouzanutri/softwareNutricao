@@ -4,6 +4,7 @@ import type { Patient } from '../types'
 import type { Selection } from './AssessmentEvolution'
 import { difference, metricsFor, signed, withUnit, type Metric } from './metrics'
 import { findProtocol } from './protocols'
+import { report } from './report'
 
 const WIDTH = 1240
 const HEIGHT = 1754
@@ -44,6 +45,12 @@ export function makeAssessmentPdf(patient: Patient, { first, previous, current, 
   text(`Profissional responsável: ${data?.professional || 'Não informado'}`)
   text(`Protocolo: ${data?.composition?.protocolName ?? 'Sem cálculo de composição corporal'}`)
   text(`Equipamento: ${data?.equipment || 'Não informado'}`, 22, { gap: 24 })
+
+  for (const group of report(current, patient)) {
+    text(group.title, 26, { bold: true, gap: 6 })
+    for (const item of group.rows) text(`${item.label}: ${item.value}${item.status ? ` (${item.status.text})` : ''}`, 20, { gap: 2 })
+    y += 14
+  }
 
   const columns = [MARGIN, 500, 665, 830, 995]
   const row = (cells: string[], bold = false) => {

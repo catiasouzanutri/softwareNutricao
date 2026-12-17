@@ -24,10 +24,10 @@ export function ageOn(birthDate: string, date: string) {
   const age = Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (date.slice(5) < birthDate.slice(5) ? 1 : 0)
   return age >= 0 ? age : null
 }
-/** Média das aferições de um ponto. Pede pelo menos duas. */
+/** Média das aferições de um ponto. Uma já vale; o ideal são duas ou três. */
 export function siteMean(readings: string[] | undefined) {
   const values = (readings ?? []).map(parseNumber).filter((value): value is number => value !== null)
-  return values.length >= 2 ? values.reduce((sum, value) => sum + value, 0) / values.length : null
+  return values.length >= 1 ? values.reduce((sum, value) => sum + value, 0) / values.length : null
 }
 
 export type CompositionResult = { ok: true; value: BodyComposition } | { ok: false; reason: string }
@@ -43,7 +43,7 @@ export function composition(input: { protocolId: string; sex: string; age: numbe
   const sites = protocol.sites(sex)
   const means = sites.map((site) => siteMean(input.skinfolds[site]))
   const missing = sites.filter((_, index) => means[index] === null)
-  if (missing.length) return { ok: false, reason: `Faltam duas aferições em: ${missing.map((site) => skinfoldSites[site].label).join(', ')}.` }
+  if (missing.length) return { ok: false, reason: `Falta medir: ${missing.map((site) => skinfoldSites[site].label).join(', ')}.` }
   const sum = means.reduce<number>((total, mean) => total + (mean ?? 0), 0)
   const density = protocol.density(sum, input.age, sex)
   const bodyFat = 495 / density - 450

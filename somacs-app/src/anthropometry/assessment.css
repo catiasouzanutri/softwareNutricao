@@ -69,3 +69,11 @@
 @media (max-width: 720px) {
   .overview-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Resultados automáticos. */
+.assessment-detail .report-group dl > div { flex-wrap: wrap; align-content: start; }
+.assessment-detail .report-group dd { margin-left: auto; text-align: right; }
+.report-status { display: block; width: fit-content; margin-left: auto; padding: 1px 8px; border-radius: 999px; background: var(--couve-claro); color: var(--couve-escuro); font-size: 12px; font-weight: 500; white-space: normal; }
+.report-status[data-tone=warn] { background: #fdefd8; color: #8a5300; }
+.report-status[data-tone=alert] { background: var(--alerta-claro); color: var(--alerta); }
+.assessment-detail.preview { border: 0; }

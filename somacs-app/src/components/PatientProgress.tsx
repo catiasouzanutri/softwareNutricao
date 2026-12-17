@@ -2,6 +2,9 @@ import { useState, type ChangeEvent, type ReactNode } from 'react'
 import type { AppData, ProgressPhoto } from '../types'
 import { makeId } from '../storage'
 import { WeightChart } from './WeightChart'
+import { AssessmentCard } from '../anthropometry/AssessmentCard'
+import { AssessmentOverview } from '../anthropometry/AssessmentOverview'
+import '../anthropometry/assessment.css'
 
 export function PatientProgress({ data, patientId, onData }: { data: AppData; patientId: string; onData: (data: AppData) => void }) {
   const [consent, setConsent] = useState(false)
@@ -11,6 +14,8 @@ export function PatientProgress({ data, patientId, onData }: { data: AppData; pa
   const training = data.trainingEntries.filter((item) => item.patientId === patientId).sort((a,b) => b.date.localeCompare(a.date))
   const logs = data.nutritionLogs.filter((item) => item.patientId === patientId).sort((a,b) => b.date.localeCompare(a.date))
   const photos = data.progressPhotos.filter((item) => item.patientId === patientId).sort((a,b) => a.date.localeCompare(b.date))
+
+  const patient = data.patients.find((item) => item.id === patientId)
 
   async function addPhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -27,11 +32,12 @@ export function PatientProgress({ data, patientId, onData }: { data: AppData; pa
   }
 
   return <section className="patient-progress stack">
-    <WeightChart measurements={measurements} />
+    {patient && measurements.length > 0 ? <div className="stack">
+      <h2>Minha avaliação física</h2>
+      <AssessmentOverview entries={measurements} />
+      {measurements.map((entry) => <AssessmentCard key={entry.id} entry={entry} patient={patient} />)}
+    </div> : <WeightChart measurements={measurements} />}
     <div className="patient-progress-grid">
-      <ExpandableCard title="Peso e medidas" summary={measurements[0] ? `${measurements.length} registro(s) · mais recente ${measurements[0].weight ? `${measurements[0].weight} kg` : dateLabel(measurements[0].date)}` : 'Ver histórico de medidas'}>
-        {measurements.length ? measurements.map((m)=><div className="patient-progress-row" key={m.id}><strong>{dateLabel(m.date)}{m.weight&&` · ${m.weight} kg`}</strong><span>{[['Cintura',m.waist],['Quadril',m.hip],['Tórax',m.chest],['Braço',m.arm],['Coxa',m.thigh]].filter(([,value])=>value).map(([label,value])=>`${label}: ${value} cm`).join(' · ') || 'Sem outras medidas registradas'}</span></div>) : <p>Ainda não há peso ou medidas registrados.</p>}
-      </ExpandableCard>
       <ExpandableCard title="Cargas nos exercícios" summary={training.length ? `${new Set(training.map((entry)=>entry.exercise.toLocaleLowerCase())).size} exercício(s) com registros` : 'Ver histórico de cargas'}>
         {training.length ? Array.from(new Set(training.map((entry)=>entry.exercise.toLocaleLowerCase()))).map((name)=>{const records=training.filter((entry)=>entry.exercise.toLocaleLowerCase()===name);return <div className="patient-progress-row" key={name}><strong>{records[0].exercise}</strong><span>Agora: {records[0].load||'—'} kg · {records[0].reps||'—'} rep · {dateLabel(records[0].date)}</span>{records[1]&&<small>Anterior: {records[1].load||'—'} kg · {records[1].reps||'—'} rep ({dateLabel(records[1].date)})</small>}</div>}) : <p>Ainda não há registros de treino.</p>}
       </ExpandableCard>

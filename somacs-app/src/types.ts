@@ -83,6 +83,8 @@ export interface Assessment {
   height: string
   usualWeight: string
   targetWeight: string
+  kneeHeight?: string
+  bioimpedance?: string
   circumferences: Record<string, string>
   custom: { label: string; value: string; unit: string }[]
   protocolId: string
