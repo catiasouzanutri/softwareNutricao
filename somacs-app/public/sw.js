@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bozzfit-shell-v9'
+const CACHE_NAME = 'bozzfit-shell-v11'
 const APP_SHELL = ['/', '/paciente.html', '/site.webmanifest', '/bozzfit-icon.svg']
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)))

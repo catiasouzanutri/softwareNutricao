@@ -32,6 +32,9 @@ export function CloudGate() {
   const latest = useRef<AppData | null>(null)
   const saving = useRef(false)
   const online = useRef(false)
+  // Versão que ESTA aba carregou. Não pode vir do aparelho, que é dividido entre as abas.
+  const known = useRef(0)
+  const [otherTab, setOtherTab] = useState(false)
   const shared = useRef(new Map<string, string>())
 
   useEffect(() => {
@@ -49,10 +52,10 @@ export function CloudGate() {
         const data = latest.current
         const text = JSON.stringify(data)
         setStatus('Salvando na nuvem…')
-        const meta = readMeta()
-        const version = await saveRemote(data, meta?.version || null)
+        const version = await saveRemote(data, known.current || null)
         if (version === null) { online.current = false; setStatus('Outro aparelho salvou depois. Recarregue a página.'); return }
         synced.current = text
+        known.current = version
         writeMeta({ userId, version, dirty: false })
         // O link do paciente acompanha o que foi salvo.
         for (const [patientId, sent] of shared.current) {
@@ -89,6 +92,7 @@ export function CloudGate() {
         const data = step === 'pull' ? remote.data : meta && meta.userId !== userId ? createDefaultData() : local
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
         writeMeta({ userId, version: remote.version, dirty: step === 'push' })
+        known.current = remote.version
         synced.current = step === 'push' ? '' : JSON.stringify(loadData())
         latest.current = loadData()
         shared.current = new Map(patientIds.map((id) => [id, '']))
@@ -107,6 +111,28 @@ export function CloudGate() {
     })()
     return () => { active = false; setReady(false) }
   }, [userId, flush])
+
+  // Outra aba gravou neste aparelho: esta está desatualizada e para de salvar.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return
+      online.current = false
+      setOtherTab(true)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  // Ao voltar para o app, busca o que foi salvo em outro aparelho.
+  useEffect(() => {
+    if (!userId || !ready) return
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || readMeta()?.dirty) return
+      void loadRemote().then((remote) => { if (remote && !saving.current && remote.version !== known.current) window.location.reload() }).catch(() => {})
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [userId, ready])
 
   const onChange = useCallback((data: AppData) => {
     latest.current = data
@@ -130,6 +156,12 @@ export function CloudGate() {
       <p className="fine-print">Paciente não precisa de login.</p>
     </main>
   }
+  if (otherTab) return <main className="cloud-login">
+    <BrandMark />
+    <h1>{productName}</h1>
+    <p>O BozzFit foi usado em outra aba. Para não apagar nada, esta parou de salvar.</p>
+    <button className="button button-primary" onClick={() => window.location.reload()}>Continuar nesta aba</button>
+  </main>
   if (!ready) return <p className="cloud-loading">{status || 'Carregando seus dados…'}</p>
 
   const cloud: CloudActions = {
