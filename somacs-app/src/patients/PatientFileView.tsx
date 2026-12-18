@@ -26,6 +26,8 @@ interface Props {
   /** Envia o PDF da dieta. Sem ele, o WhatsApp só manda mensagem. */
   onSendDiet?: (patientId: string) => void
   renderTraining?: (patientId: string) => ReactNode
+  /** Cria o link em que o paciente vê os próprios dados sem login. */
+  onShareLink?: (patientId: string) => void
 }
 
 const today = { name: 'date', label: 'Data', type: 'date', required: true } as const
@@ -41,7 +43,7 @@ const documentTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp
 // Convidar, Exportar e Arquivar estão escondidos da tela; troque para true para mostrar de novo.
 const showFileActions: boolean = false
 
-export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, renderDiet, renderTraining, onSendDiet }: Props) {
+export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onChanged, renderDiet, renderTraining, onSendDiet, onShareLink }: Props) {
   const [section, setSection] = useState<Section>(file.plans === null ? 'measurements' : 'plans')
   const [panel, setPanel] = useState<'invite' | 'export' | 'archive' | 'whatsapp' | null>(null)
   const [message, setMessage] = useState(`Olá, ${file.patient.name}! Tudo bem?`)
@@ -106,6 +108,7 @@ export function PatientFileView({ file, actions, onBack, onEdit, onNotice, onCha
         <div className="actions">
           <a className="button button-dark" href={whatsappMessageLink(patient.phone ?? '', message)} target="_blank" rel="noreferrer">Enviar mensagem</a>
           {onSendDiet && <button type="button" className="button button-secondary" onClick={() => onSendDiet(patient.id)}>Enviar PDF da dieta</button>}
+          {onShareLink && <button type="button" className="button button-secondary" onClick={() => { onShareLink(patient.id); setPanel(null) }}>Enviar link do paciente</button>}
           <button type="button" className="button button-plain" onClick={() => setPanel(null)}>Fechar</button>
         </div>
       </div>}

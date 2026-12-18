@@ -4,6 +4,7 @@ import './nutripulse.css'
 import './App.css'
 import './theme.css'
 import './dashboard.css'
+import type { CloudActions } from './cloud/actions'
 import { HistoryPanel } from './components/HistoryPanel'
 import { DailyQuote } from './components/DailyQuote'
 import { Dashboard } from './components/Dashboard'
@@ -18,6 +19,7 @@ import { ProgressHub } from './components/ProgressHub'
 import { FeaturePreview, PatientHome } from './components/StageOneScreens'
 import { filesForBackup, restoreFiles } from './patients/fileStore'
 import { localActions, localFile } from './patients/localPatients'
+import { whatsappMessageLink } from './patients/model'
 import { PatientsModule } from './patients/PatientsModule'
 import { makePlanPdf } from './planPdf'
 import { emptyDraft, formatDate, latestVersions, loadData, makeBackup, makeId, parseBackup, STORAGE_KEY } from './storage'
@@ -49,7 +51,7 @@ const evaluationTabs: { id: 'progress' | 'training' | 'review'; label: string }[
   { id: 'review', label: 'Revisão' },
 ]
 
-function App() {
+function App({ cloud }: { cloud?: CloudActions }) {
   const [data, setData] = useState<AppData>(() => loadData())
   const [mode, setMode] = useState<AppMode>('nutrition')
   const [section, setSection] = useState<NutriPulseSection>('today')
@@ -62,11 +64,15 @@ function App() {
   const [addingPatient, setAddingPatient] = useState(false)
   const [notice, setNotice] = useState('')
   const [pdfFallback, setPdfFallback] = useState<{ url: string; name: string } | null>(null)
+  const [share, setShare] = useState<{ patientId: string; link: string } | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)) } catch { setNotice('Não foi possível salvar neste navegador. Exporte um backup para guardar seus dados.') }
   }, [data])
+
+  const onCloudChange = cloud?.onChange
+  useEffect(() => { onCloudChange?.(data) }, [data, onCloudChange])
 
   useEffect(() => () => { if (pdfFallback) URL.revokeObjectURL(pdfFallback.url) }, [pdfFallback])
 
@@ -89,6 +95,7 @@ function App() {
   function navigateTo(next: NutriPulseSection) {
     setSection(next)
     setNotice('')
+    setShare(null)
     setOpenPatientId(null)
     setAddingPatient(false)
     if (next === 'diets') setDietTab('editor')
@@ -113,6 +120,7 @@ function App() {
   function selectPatient(id: string) { setData((current) => ({ ...current, selectedPatientId: id })) }
 
   function openPatient(id: string | null) {
+    setShare(null)
     setOpenPatientId(id)
     setAddingPatient(false)
     setSection('patients')
@@ -202,6 +210,19 @@ function App() {
     setNotice(message)
   }
 
+  async function sharePatient(patientId: string) {
+    if (!cloud) { setNotice('Para criar o link do paciente, entre com o Google (nuvem).'); return }
+    setNotice('Criando o link…')
+    try { setShare({ patientId, link: await cloud.share(data, patientId) }); setNotice('') }
+    catch { setNotice('Não foi possível criar o link. Confira a conexão e tente de novo.') }
+  }
+
+  async function unsharePatient(patientId: string) {
+    if (!window.confirm('Desativar o link? O paciente deixa de ver os dados.')) return
+    try { await cloud?.unshare(patientId); setShare(null); setNotice('Link desativado.') }
+    catch { setNotice('Não foi possível desativar o link. Tente de novo.') }
+  }
+
   async function importBackup(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -222,7 +243,7 @@ function App() {
 
   function renderProfessionalContent() {
     switch (section) {
-      case 'patients': return <PatientsModule startWithForm={addingPatient} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} onSendDiet={sendDietPdf} renderTraining={(id) => <ProgressHub key={id} screen="training" data={data} patientId={id} onData={setData} />} />
+      case 'patients': return <PatientsModule startWithForm={addingPatient} patients={data.patients} file={localFile(data, openPatientId)} actions={localActions(data, setData)} onOpen={openPatient} onNotice={setNotice} renderDiet={renderPatientDiet} onSendDiet={sendDietPdf} onShareLink={(id) => void sharePatient(id)} renderTraining={(id) => <ProgressHub key={id} screen="training" data={data} patientId={id} onData={setData} />} />
       case 'evaluations': return <div className="stack">
         <div className="section-bar">
           <Tabs label="Avaliações" items={evaluationTabs} value={evaluationTab} onChange={setEvaluationTab} />
@@ -234,7 +255,7 @@ function App() {
         <div className="section-bar"><Tabs label="Dietas" items={[{ id: 'editor', label: 'Plano atual' }, { id: 'history', label: 'Versões salvas' }]} value={dietTab} onChange={setDietTab} /></div>
         {dietTab === 'editor' ? <PlanEditor patients={data.patients.filter((patient) => !patient.archivedAt || patient.id === data.draft.patientId)} draft={data.draft} onChange={changeDraft} onSave={saveVersion} onNewPlan={newPlan} onPrint={() => window.print()} onSharePdf={sharePlanPdf} /> : <HistoryPanel versions={data.versions} patients={data.patients} onDuplicate={(version) => duplicateVersion(version)} />}
       </div>
-      case 'settings': return <SettingsPanel onExport={() => void exportBackup()} onImport={() => importRef.current?.click()} />
+      case 'settings': return <SettingsPanel cloud={cloud} onExport={() => void exportBackup()} onImport={() => importRef.current?.click()} />
       case 'calendar': return <GoogleCalendarPanel />
       case 'finance': return <FeaturePreview description="Aqui você vai registrar recebimentos e despesas do consultório." icon={Wallet} action="Voltar ao Início" onAction={() => navigateTo('today')} />
       case 'reports': return <FeaturePreview description="Enquanto isso, a revisão quinzenal já resume os últimos 14 dias de um paciente." icon={FileText} action="Abrir revisão quinzenal" onAction={() => { navigateTo('evaluations'); setEvaluationTab('review') }} />
@@ -259,8 +280,9 @@ function App() {
   }
 
   return <>
-    <NutriPulseShell area={area} section={section} title={heading.title} subtitle={section === 'today' ? <><span className="heading-date">{todayLabel()}</span><DailyQuote /></> : heading.subtitle} headerTools={section === 'today' ? <button className="button button-primary" onClick={newPatient}><Plus size={18} aria-hidden="true" />Novo paciente</button> : undefined} onAreaChange={changeArea} onNavigate={navigateTo}>
+    <NutriPulseShell cloud={Boolean(cloud)} area={area} section={section} title={heading.title} subtitle={section === 'today' ? <><span className="heading-date">{todayLabel()}</span><DailyQuote /></> : heading.subtitle} headerTools={section === 'today' ? <button className="button button-primary" onClick={newPatient}><Plus size={18} aria-hidden="true" />Novo paciente</button> : undefined} onAreaChange={changeArea} onNavigate={navigateTo}>
       {notice && <div className="global-notice" role="status"><span>{notice}{pdfFallback && <span className="pdf-fallback-actions"><a className="button button-secondary" href={pdfFallback.url} download={pdfFallback.name}>Baixar PDF</a></span>}</span><button aria-label="Fechar aviso" onClick={() => { setNotice(''); setPdfFallback(null) }}><X size={18} /></button></div>}
+      {share && <ShareLinkPanel link={share.link} phone={data.patients.find((item) => item.id === share.patientId)?.phone ?? ''} name={data.patients.find((item) => item.id === share.patientId)?.name ?? ''} onDisable={() => void unsharePatient(share.patientId)} onClose={() => setShare(null)} />}
       {area === 'professional' ? renderProfessionalContent() : renderPatientContent()}
     </NutriPulseShell>
     <input ref={importRef} className="visually-hidden" aria-label="Arquivo de backup JSON" type="file" accept="application/json,.json" onChange={importBackup} />
@@ -277,10 +299,25 @@ function Tabs<T extends string>({ label, items, value, onChange }: { label: stri
   return <div className="section-tabs" role="group" aria-label={label}>{items.map((item) => <button key={item.id} aria-pressed={value === item.id} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>
 }
 
-function SettingsPanel({ onExport, onImport }: { onExport: () => void; onImport: () => void }) {
+function ShareLinkPanel({ link, name, phone, onDisable, onClose }: { link: string; name: string; phone: string; onDisable: () => void; onClose: () => void }) {
+  return <section className="panel share-link">
+    <h3>Link de {name}</h3>
+    <p>Abre sem login e mostra só a avaliação e a dieta, sem permitir editar. Quem tiver o link consegue ver: envie apenas para o paciente.</p>
+    <input readOnly aria-label="Link do paciente" value={link} onFocus={(event) => event.currentTarget.select()} />
+    <div className="actions">
+      <a className="button button-primary" href={whatsappMessageLink(phone, `Olá, ${name}! Aqui estão sua avaliação e sua dieta: ${link}`)} target="_blank" rel="noreferrer">Enviar pelo WhatsApp</a>
+      <button type="button" className="button button-secondary" onClick={onDisable}>Desativar link</button>
+      <button type="button" className="button button-plain" onClick={onClose}>Fechar</button>
+    </div>
+  </section>
+}
+
+function SettingsPanel({ cloud, onExport, onImport }: { cloud?: CloudActions; onExport: () => void; onImport: () => void }) {
   return <div className="settings-layout">
-    <section className="panel"><h2>Backup</h2><p>Pacientes, planos, registros e documentos ficam só neste navegador. Exporte um arquivo antes de trocar de aparelho ou limpar o navegador.</p><div className="actions"><button className="button button-primary" onClick={onExport}>Exportar backup</button><button className="button button-secondary" onClick={onImport}>Importar backup</button></div><p className="fine-print">Importar substitui tudo o que está salvo aqui.</p></section>
-    <section className="panel"><h2>Contas e acesso</h2><p>Este navegador está no modo local, sem login. A área do paciente é uma prévia: não cria conta, permissão nem sincronização.</p></section>
+    <section className="panel"><h2>Backup</h2><p>{cloud ? 'Seus dados são salvos na nuvem. Documentos anexados continuam só neste navegador; o backup inclui todos.' : 'Pacientes, planos, registros e documentos ficam só neste navegador. Exporte um arquivo antes de trocar de aparelho ou limpar o navegador.'}</p><div className="actions"><button className="button button-primary" onClick={onExport}>Exportar backup</button><button className="button button-secondary" onClick={onImport}>Importar backup</button></div><p className="fine-print">Importar substitui tudo o que está salvo aqui.</p></section>
+    <section className="panel"><h2>Contas e acesso</h2>{cloud
+      ? <><p>Você entrou com {cloud.email}. Para o paciente ver os dados, abra a ficha, toque em WhatsApp e depois em “Enviar link do paciente”.</p><div className="actions"><button className="button button-secondary" onClick={() => void cloud.signOut()}>Sair</button></div></>
+      : <p>Este navegador está no modo local, sem login. A área do paciente é uma prévia: não cria conta, permissão nem sincronização.</p>}</section>
   </div>
 }
 

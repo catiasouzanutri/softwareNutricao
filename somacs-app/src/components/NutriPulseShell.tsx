@@ -52,6 +52,8 @@ const patientItems: NavigationItem[] = [
 ]
 
 interface Props {
+  /** Com nuvem, os avisos de "só neste navegador" não se aplicam. */
+  cloud?: boolean
   area: NutriPulseArea
   section: NutriPulseSection
   title: string
@@ -71,7 +73,7 @@ export function BrandMark() {
   </svg>
 }
 
-export function NutriPulseShell({ area, section, title, subtitle, headerTools, children, onAreaChange, onNavigate }: Props) {
+export function NutriPulseShell({ cloud, area, section, title, subtitle, headerTools, children, onAreaChange, onNavigate }: Props) {
   const [moreOpen, setMoreOpen] = useState(false)
   const items = area === 'professional' ? professionalItems : patientItems
   const mobilePrimary = area === 'professional' ? ['today', 'patients', 'calendar', 'diets'] : ['home', 'diet', 'evolution']
@@ -107,7 +109,7 @@ export function NutriPulseShell({ area, section, title, subtitle, headerTools, c
         {items.some((item) => item.soon) && <p className="sidebar-label">Em breve</p>}
         {items.filter((item) => item.soon).map(link)}
       </nav>
-      <div className="sidebar-footer">{areaSwitch}<p>{area === 'professional' ? 'Os dados ficam só neste navegador. Faça backup em Configurações.' : 'Prévia do que o paciente vê. Esta troca não é um login nem controla permissões.'}</p></div>
+      <div className="sidebar-footer">{areaSwitch}<p>{area === 'professional' ? cloud ? 'Seus dados são salvos na nuvem.' : 'Os dados ficam só neste navegador. Faça backup em Configurações.' : 'Prévia do que o paciente vê. Esta troca não é um login nem controla permissões.'}</p></div>
     </aside>
 
     <div className="product-workspace">
@@ -116,7 +118,7 @@ export function NutriPulseShell({ area, section, title, subtitle, headerTools, c
         <div className="content-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{headerTools}</div>
         {children}
       </main>
-      <footer className="product-footer">{area === 'patient' ? 'Prévia da área do paciente. Não é um login nem controla permissões.' : 'Os dados ficam só neste navegador.'} A Agenda Google é conectada à parte.</footer>
+      <footer className="product-footer">{area === 'patient' ? 'Prévia da área do paciente. Não é um login nem controla permissões.' : cloud ? 'Seus dados são salvos na nuvem.' : 'Os dados ficam só neste navegador.'} A Agenda Google é conectada à parte.</footer>
     </div>
 
     <nav className="mobile-bottom-nav" aria-label="Navegação do celular">

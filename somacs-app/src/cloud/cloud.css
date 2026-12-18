@@ -1,0 +1,17 @@
+.cloud-loading { padding: 48px 20px; color: var(--muted); text-align: center; }
+.cloud-login { display: grid; justify-items: center; align-content: center; gap: 14px; max-width: 420px; min-height: 100vh; margin: 0 auto; padding: 24px; text-align: center; }
+.cloud-login .brand-mark { width: 72px; height: 72px; }
+.cloud-login .button { width: 100%; }
+.cloud-error { color: var(--alerta); }
+.cloud-status { position: fixed; z-index: 20; right: 12px; bottom: 12px; margin: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font-size: 13px; pointer-events: none; }
+.share-page { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; }
+.share-page > header { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font: 800 22px var(--display); }
+.share-page .brand-mark { width: 40px; height: 40px; }
+.share-link { display: grid; gap: 10px; }
+.share-link input { width: 100%; }
+@media (max-width: 860px) { .cloud-status { bottom: 86px; } }
+@media print { .cloud-status { display: none; } }
+
+.cloud-login form { display: grid; gap: 10px; width: min(100%, 320px); }
+.cloud-login form input { padding: 12px; font-size: 16px; border: 1px solid #c9d6ce; border-radius: 10px; }
+.cloud-login a.button { text-decoration: none; }

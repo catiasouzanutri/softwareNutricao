@@ -1,5 +1,5 @@
-const CACHE_NAME = 'bozzfit-shell-v6'
-const APP_SHELL = ['/', '/site.webmanifest', '/bozzfit-icon.svg']
+const CACHE_NAME = 'bozzfit-shell-v9'
+const APP_SHELL = ['/', '/paciente.html', '/site.webmanifest', '/bozzfit-icon.svg']
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)))
   self.skipWaiting()
@@ -10,6 +10,6 @@ self.addEventListener('activate', (event) => {
 })
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return
-  if (event.request.mode === 'navigate') event.respondWith(fetch(event.request).catch(() => caches.match('/')))
+  if (event.request.mode === 'navigate') event.respondWith(fetch(event.request).catch(() => caches.match(new URL(event.request.url).pathname.startsWith('/paciente') ? '/paciente.html' : '/')))
   else event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)))
 })
